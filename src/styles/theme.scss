@@ -343,9 +343,9 @@ html.dark {
 
 /* ---------- 顶栏 ---------- */
 .topbar {
-  /* 顶部安全区：主屏幕模式下状态栏是透的，顶栏要先让出刘海/时钟的高度，不然第一行点不到 */
-  height: calc(52px + env(safe-area-inset-top, 0px));
-  padding-top: env(safe-area-inset-top, 0px);
+  /* 顶部安全区：主屏幕模式下状态栏是透的，顶栏要先让出刘海/时钟的高度，再加 12px 呼吸留白，不然紧贴状态栏。
+     注意：padding-top 必须写在 padding 简写之后——简写会把先写的 padding-top 覆盖清零（这正是之前顶栏贴脸的根因）。 */
+  height: calc(64px + env(safe-area-inset-top, 0px));
   background: var(--bg-overlay);
   backdrop-filter: saturate(180%) blur(24px);
   -webkit-backdrop-filter: saturate(180%) blur(24px);
@@ -353,6 +353,7 @@ html.dark {
   display: flex;
   align-items: center;
   padding: 0 24px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
   gap: 24px;
   position: sticky;
   top: 0;
