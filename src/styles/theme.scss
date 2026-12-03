@@ -55,7 +55,37 @@
   --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  /* App 化手感（v2.1.1）：去掉点按时的灰色高亮闪烁 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  /* App 化手感（v2.1.1）：消除 300ms 点按延迟与双击缩放 */
+  touch-action: manipulation;
+  /* App 化手感（v2.1.1）：去掉下拉刷新与橡皮筋回弹 */
+  overscroll-behavior: none;
+}
+
+body {
+  /* App 化手感（v2.1.1）：UI 区域禁文字选择、禁长按弹出系统菜单，像原生 App */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* 主文档滚动保持惯性（旧 iOS 需要显式开启） */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 输入框/文本域是例外：里面的文字要能正常选择、编辑、长按粘贴 */
+input,
+textarea,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
 
 html,
 body,
@@ -206,6 +236,28 @@ html.dark {
   border-radius: var(--radius) !important;
   background: var(--bg-panel-solid) !important;
   box-shadow: var(--shadow-hover) !important;
+}
+
+/* 弹窗底部按钮区安全区兜底（v2.1.1 复查）：本 App 实际弹窗是居中式
+   ElMessageBox（确认/输入框），正常不贴屏幕底；小屏横置等极端情况下
+   弹窗接近底部时，按钮区仍让出 Home 条高度，不被遮挡。 */
+.el-dialog__footer,
+.el-message-box__btns {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- 页面切换过渡（v2.1.1）：轻淡入 + 小位移，不拖慢切换 ---------- */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 /* ---------- 核心容器 ---------- */

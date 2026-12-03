@@ -34,7 +34,11 @@ onMounted(() => {
       {{ connected ? `本地版 · v${backendVersion}` : '未就绪' }}
     </div>
   </div>
-  <RouterView />
+  <RouterView v-slot="{ Component }">
+    <Transition name="page" mode="out-in">
+      <component :is="Component" />
+    </Transition>
+  </RouterView>
   <nav class="tabbar" aria-label="主导航">
     <RouterLink to="/dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
