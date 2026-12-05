@@ -325,7 +325,7 @@ const percents = [0.25, 0.5, 0.75, 1]
 .hint-right b { color: var(--text-main); margin: 0 3px; font-weight: 600; }
 .accent-tag {
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
   border: 1px solid var(--accent);
   border-radius: 4px;
   padding: 1px 5px;
