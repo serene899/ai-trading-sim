@@ -51,6 +51,30 @@
   --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
   --ring-inner: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 
+  /* Liquid Glass 配方（v2.1.4，深色专用值；本 App 只有深色模式）：
+     玻璃只许用在功能层——底部胶囊导航 / 顶栏 / 弹层，内容面板保持实色 */
+  --glass-fill: rgba(28, 28, 32, 0.58);
+  /* 弹层强配方：规范基准 0.72，深色玻璃上小字对比拿不准时按规范加深到 0.82 保 ≥4.5:1 */
+  --glass-fill-strong: rgba(30, 30, 34, 0.82);
+  --glass-blur: blur(24px) saturate(1.6);
+  --glass-blur-strong: blur(32px) saturate(1.7);
+  --glass-rim: rgba(255, 255, 255, 0.28);
+  /* 深色模式 inset 高光按规范减半 */
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 12px 40px rgba(0, 0, 0, 0.45);
+  /* 顶部折射高光带（与容器同色叠加在 background 最上层） */
+  --glass-band: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.13),
+    rgba(255, 255, 255, 0) 55%
+  );
+
+  /* Spring 动效曲线（v2.1.4） */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.4, 1);
+
   /* 字体（SF Pro 优先） */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue',
@@ -143,7 +167,11 @@ html.dark {
   border-radius: 10px !important;
   font-weight: 500 !important;
   letter-spacing: -0.01em;
-  transition: all 0.2s ease;
+  transition: all 0.2s ease, transform 0.3s var(--ease-spring-soft);
+}
+/* v2.1.4：按压反馈统一——轻缩放 + spring 回弹（!important 压过 primary hover 的位移） */
+.el-button:active {
+  transform: scale(0.96) !important;
 }
 /* Primary 实心按钮：蓝底白字 */
 .el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
@@ -235,10 +263,55 @@ html.dark {
 .el-tag--warning { background: var(--warn-soft) !important; color: var(--warn) !important; }
 .el-tag--danger { background: var(--down-soft) !important; color: var(--down) !important; }
 
+/* v2.1.4：弹层玻璃化——strong 配方 + rim + 顶部高光带，圆角按规范升到 24px。
+   strong 填充已加深到 0.82，主/次文字在合成背景上对比 ≥4.5:1（三级文字沿用 v2.1.3 口径）。 */
 .el-dialog {
-  border-radius: var(--radius) !important;
-  background: var(--bg-panel-solid) !important;
-  box-shadow: var(--shadow-hover) !important;
+  border-radius: 24px !important;
+  background: var(--glass-band), var(--glass-fill-strong) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--glass-rim) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+}
+
+.el-message-box {
+  border-radius: 24px !important;
+  background: var(--glass-band), var(--glass-fill-strong) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--glass-rim) !important;
+  box-shadow: var(--glass-shadow-float) !important;
+}
+.el-message-box__title,
+.el-message-box__message {
+  color: var(--text-main) !important;
+}
+
+/* 下拉/浮层 popper（select 等） */
+.el-popper {
+  background: var(--glass-band), var(--glass-fill-strong) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--glass-rim) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow-float) !important;
+}
+.el-popper .el-popper__arrow::before {
+  background: var(--glass-fill-strong) !important;
+  border-color: var(--glass-rim) !important;
+}
+
+/* toast */
+.el-message {
+  background: var(--glass-band), var(--glass-fill-strong) !important;
+  backdrop-filter: var(--glass-blur-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--glass-rim) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.el-message__content {
+  color: var(--text-main) !important;
 }
 
 /* 弹窗底部按钮区安全区兜底（v2.1.1 复查）：本 App 实际弹窗是居中式
@@ -252,7 +325,7 @@ html.dark {
 /* ---------- 页面切换过渡（v2.1.1）：轻淡入 + 小位移，不拖慢切换 ---------- */
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  transition: opacity 0.22s var(--ease-spring), transform 0.22s var(--ease-spring);
 }
 .page-enter-from {
   opacity: 0;
@@ -347,10 +420,13 @@ html.dark {
   /* 顶部安全区：主屏幕模式下状态栏是透的，顶栏要先让出刘海/时钟的高度，再加 12px 呼吸留白，不然紧贴状态栏。
      注意：padding-top 必须写在 padding 简写之后——简写会把先写的 padding-top 覆盖清零（这正是之前顶栏贴脸的根因）。 */
   height: calc(64px + env(safe-area-inset-top, 0px));
-  background: var(--bg-overlay);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border-bottom: 1px solid var(--border);
+  /* v2.1.4：顶栏升级 Liquid Glass 配方（高光带 + 玻璃填充 + rim 下沿 + inset 高光） */
+  background: var(--glass-band), var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   padding: 0 24px;
@@ -392,27 +468,70 @@ html.dark {
   }
 }
 
-/* ---------- 底部导航（与阅迹/人生K线图同规矩：固定底栏 + 安全区） ---------- */
+/* ---------- 底部导航（v2.1.4：悬浮玻璃胶囊 + 玻璃透镜选中态） ----------
+   胶囊左右留边、悬浮于安全区之上；透镜用 :has() 按当前路由纯 CSS 滑动，
+   不改路由/状态逻辑。:has() 不可用时透镜静止在首项，链接选中色仍照常工作。 */
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
   z-index: 100;
   display: flex;
-  background: var(--bg-overlay);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--glass-band), var(--glass-fill);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow-float);
+
+  /* 选中透镜：一块玻璃 pill 滑到选中项，自带 rim 高光 */
+  .tab-lens {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / 3);
+    border-radius: 999px;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.16),
+        rgba(255, 255, 255, 0) 55%
+      ),
+      rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 2px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.34s var(--ease-spring),
+      box-shadow 0.65s ease;
+    pointer-events: none;
+  }
+  &:has(> a:nth-of-type(2).router-link-active) .tab-lens {
+    transform: translateX(100%);
+  }
+  &:has(> a:nth-of-type(3).router-link-active) .tab-lens {
+    transform: translateX(200%);
+  }
+  /* 按压时透镜辉光短暂增强，松开约 0.65s 衰减 */
+  &:has(> a:active) .tab-lens {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 18px rgba(255, 255, 255, 0.22), 0 2px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.34s var(--ease-spring), box-shadow 0.08s ease;
+  }
 
   a {
+    position: relative;
+    z-index: 1;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
+    min-height: 48px;
     padding: 8px 4px 7px;
+    border-radius: 999px;
     color: var(--text-sub);
     text-decoration: none;
     /* v2.1.3：底栏标签 10px 低于 11pt 下限，提到 11px */
@@ -420,6 +539,7 @@ html.dark {
     font-weight: 500;
     letter-spacing: 0.02em;
     -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease, transform 0.3s var(--ease-spring-soft);
 
     svg {
       width: 22px;
@@ -427,22 +547,25 @@ html.dark {
     }
     &.router-link-active {
       color: var(--accent);
+      font-weight: 600;
     }
     &:active {
       color: var(--text-main);
+      transform: scale(0.94);
     }
   }
 }
 
 .page {
-  padding: 28px 24px calc(92px + env(safe-area-inset-bottom, 0px));
+  /* v2.1.4：底部留白 = 胶囊高（约 62px）+ 悬浮间距 12px + 缓冲 ≥24px，再叠安全区 */
+  padding: 28px 24px calc(112px + env(safe-area-inset-bottom, 0px));
   max-width: 1440px;
   margin: 0 auto;
 }
 
 @media (max-width: 640px) {
   .page {
-    padding: 18px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 14px calc(112px + env(safe-area-inset-bottom, 0px));
   }
   .topbar {
     padding-left: 16px;
@@ -540,3 +663,78 @@ h2.section-title {
   }
 }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 无障碍回退（v2.1.4，Liquid Glass 规范 §6 必备） ---------- */
+/* 降低透明度：玻璃面回退不透明语义背景，去 backdrop-filter */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .tabbar,
+  .tabbar .tab-lens,
+  .el-dialog,
+  .el-message-box,
+  .el-popper,
+  .el-message {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .topbar {
+    background: var(--bg-panel-solid);
+  }
+  .tabbar {
+    background: var(--bg-panel-solid);
+  }
+  .tabbar .tab-lens {
+    background: var(--bg-elevated);
+  }
+  .el-dialog,
+  .el-message-box,
+  .el-popper,
+  .el-message {
+    background: var(--bg-panel-solid) !important;
+  }
+}
+/* 高对比：同上 + rim 换实色分隔线 */
+@media (prefers-contrast: more) {
+  .topbar,
+  .tabbar,
+  .el-dialog,
+  .el-message-box,
+  .el-popper,
+  .el-message {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: var(--border-strong) !important;
+  }
+  .topbar {
+    background: var(--bg-panel-solid);
+  }
+  .tabbar {
+    background: var(--bg-panel-solid);
+  }
+  .tabbar .tab-lens {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+  .el-dialog,
+  .el-message-box,
+  .el-popper,
+  .el-message {
+    background: var(--bg-panel-solid) !important;
+  }
+}
+/* 减少动态：透镜/弹层瞬时切换，去 scale 形变 */
+@media (prefers-reduced-motion: reduce) {
+  .tabbar .tab-lens,
+  .tabbar a,
+  .el-button,
+  .page-enter-active,
+  .page-leave-active,
+  .stat-card {
+    transition: none !important;
+  }
+  .tabbar a:active,
+  .el-button:active,
+  .stat-card:hover {
+    transform: none !important;
+  }
+}

@@ -40,6 +40,7 @@ onMounted(() => {
     </Transition>
   </RouterView>
   <nav class="tabbar" aria-label="主导航">
+    <span class="tab-lens" aria-hidden="true" />
     <RouterLink to="/dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
