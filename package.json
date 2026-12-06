@@ -1,7 +1,7 @@
 {
   "name": "ai-trading-sim",
   "private": true,
-  "version": "2.1.4",
+  "version": "2.1.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -28,5 +28,11 @@
     "vitest": "^2.1.8",
     "vue-tsc": "^2.1.10"
   },
-  "description": "LIFEOS：AI 自动交易系统（主屏幕版）—— 本地模拟交易，数据只存本机，行情直连 OKX 公共接口"
+  "description": "LIFEOS：AI 自动交易系统（主屏幕版）—— 本地模拟交易，数据只存本机，行情直连 OKX 公共接口",
+  "allowScripts": {
+    "esbuild@0.21.5": true,
+    "@parcel/watcher@2.6.0": true,
+    "vue-demi@0.14.10": true,
+    "vue-demi@0.13.11": true
+  }
 }

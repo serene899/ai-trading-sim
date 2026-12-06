@@ -51,27 +51,32 @@
   --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
   --ring-inner: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 
-  /* Liquid Glass 配方（v2.1.4，深色专用值；本 App 只有深色模式）：
-     玻璃只许用在功能层——底部胶囊导航 / 顶栏 / 弹层，内容面板保持实色 */
-  --glass-fill: rgba(28, 28, 32, 0.58);
-  /* 弹层强配方：规范基准 0.72，深色玻璃上小字对比拿不准时按规范加深到 0.82 保 ≥4.5:1 */
-  --glass-fill-strong: rgba(30, 30, 34, 0.82);
-  --glass-blur: blur(24px) saturate(1.6);
-  --glass-blur-strong: blur(32px) saturate(1.7);
-  --glass-rim: rgba(255, 255, 255, 0.28);
-  /* 深色模式 inset 高光按规范减半 */
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.35);
-  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 12px 40px rgba(0, 0, 0, 0.45);
-  /* 顶部折射高光带（与容器同色叠加在 background 最上层） */
+  /* Liquid Glass 加深轮（v2.1.5，深色专用；仅显示层）：
+     玻璃只许用在功能层——底部胶囊导航 / 顶栏 / 弹层，内容面板保持实色。
+     iPhone Safari：填充略加深 + 双沿 rim + 合成层，避免 backdrop-filter 发虚。 */
+  --glass-fill: rgba(28, 28, 32, 0.7);
+  /* 弹层强配方：小字对比保 ≥4.5:1 */
+  --glass-fill-strong: rgba(30, 30, 34, 0.88);
+  --glass-blur: blur(28px) saturate(1.7);
+  --glass-blur-strong: blur(40px) saturate(1.85);
+  --glass-rim: rgba(255, 255, 255, 0.34);
+  --glass-rim-outer: rgba(0, 0, 0, 0.45);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 10px 36px rgba(0, 0, 0, 0.4);
+  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 14px 44px rgba(0, 0, 0, 0.48),
+    0 2px 8px rgba(0, 0, 0, 0.28);
   --glass-band: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.13),
+    rgba(255, 255, 255, 0.18),
     rgba(255, 255, 255, 0) 55%
   );
 
-  /* Spring 动效曲线（v2.1.4） */
+  /* Spring 动效曲线 */
   --ease-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.4, 1);
 
@@ -420,13 +425,14 @@ html.dark {
   /* 顶部安全区：主屏幕模式下状态栏是透的，顶栏要先让出刘海/时钟的高度，再加 12px 呼吸留白，不然紧贴状态栏。
      注意：padding-top 必须写在 padding 简写之后——简写会把先写的 padding-top 覆盖清零（这正是之前顶栏贴脸的根因）。 */
   height: calc(64px + env(safe-area-inset-top, 0px));
-  /* v2.1.4：顶栏升级 Liquid Glass 配方（高光带 + 玻璃填充 + rim 下沿 + inset 高光） */
+  /* v2.1.5：顶栏 Liquid Glass 加深 + iOS 合成层 */
   background: var(--glass-band), var(--glass-fill);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px var(--glass-rim-outer);
   display: flex;
   align-items: center;
   padding: 0 24px;
@@ -435,6 +441,9 @@ html.dark {
   position: sticky;
   top: 0;
   z-index: 100;
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 
   .brand {
     font-weight: 600;
@@ -485,6 +494,10 @@ html.dark {
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-rim);
   box-shadow: var(--glass-shadow-float);
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  touch-action: manipulation;
 
   /* 选中透镜：一块玻璃 pill 滑到选中项，自带 rim 高光 */
   .tab-lens {
@@ -534,11 +547,12 @@ html.dark {
     border-radius: 999px;
     color: var(--text-sub);
     text-decoration: none;
-    /* v2.1.3：底栏标签 10px 低于 11pt 下限，提到 11px */
+    /* 底栏标签 ≥11pt */
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.02em;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     transition: color 0.2s ease, transform 0.3s var(--ease-spring-soft);
 
     svg {
@@ -664,7 +678,15 @@ h2.section-title {
 }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* ---------- 无障碍回退（v2.1.4，Liquid Glass 规范 §6 必备） ---------- */
+/* v2.1.5：弹层只加 isolation，不写死 transform（Element Plus 自己用 transform 做进出场） */
+.el-dialog,
+.el-message-box,
+.el-popper,
+.el-message {
+  isolation: isolate;
+}
+
+/* ---------- 无障碍回退（Liquid Glass 规范 §6 必备） ---------- */
 /* 降低透明度：玻璃面回退不透明语义背景，去 backdrop-filter */
 @media (prefers-reduced-transparency: reduce) {
   .topbar,
