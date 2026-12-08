@@ -126,8 +126,8 @@ function onTabClick(e: MouseEvent, path: string) {
 <template>
   <div class="topbar">
     <div class="brand">
-      <span style="font-size:18px">◎</span>
-      <span>AI 交易 · 模拟</span>
+      <span style="font-size:22px">◎</span>
+      <span class="app-header-title">AI 交易</span>
     </div>
     <div class="spacer" />
     <div class="status">
