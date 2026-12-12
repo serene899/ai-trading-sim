@@ -10,7 +10,7 @@
  * - 已实现盈亏与累计手续费一律以成交流水逐笔加总，与现金/权益可互相核对。
  * - 纯现货：无杠杆、无保证金、不能做空（卖出不能超过持仓）。
  */
-import { db, type OrderRow, type PositionRow, type TradeRow } from './db'
+import { AUTO_KEY, db, type AutoFill, type OrderRow, type PositionRow, type TradeRow } from './db'
 
 export const FEE_RATE = 0.001
 export const SLIPPAGE_PCT = 0.0005
@@ -18,7 +18,7 @@ export const SLIPPAGE_PCT = 0.0005
 /** 可调参数（默认值与服务器版 config 一致；测试时可临时改，如关掉滑点专心核对手续费数学） */
 export const engineConfig = { feeRate: FEE_RATE, slippagePct: SLIPPAGE_PCT }
 export const DEFAULT_INITIAL_CAPITAL = 10000
-export const APP_VERSION = '2.1.8'
+export const APP_VERSION = '2.2.0'
 
 export class EngineError extends Error {}
 
@@ -88,12 +88,10 @@ interface AccountState {
   initial_capital: number
 }
 
-async function getAccountState(): Promise<AccountState> {
+export async function getAccountState(): Promise<AccountState> {
   const row = await db.meta.get('account')
   if (row?.value) return row.value as AccountState
-  const init: AccountState = { cash: DEFAULT_INITIAL_CAPITAL, initial_capital: DEFAULT_INITIAL_CAPITAL }
-  await db.meta.put({ key: 'account', value: init })
-  return init
+  return { cash: DEFAULT_INITIAL_CAPITAL, initial_capital: DEFAULT_INITIAL_CAPITAL }
 }
 
 async function setAccountState(s: AccountState): Promise<void> {
@@ -118,6 +116,7 @@ async function applyFill(order: OrderRow, fillPrice: number): Promise<void> {
     acc.cash = r.cash
     fee = r.fee
     await db.positions.put({
+      managed: !!order.auto,
       symbol: order.symbol,
       quantity: r.pos.quantity,
       avg_price: r.pos.avg_price,
@@ -143,6 +142,7 @@ async function applyFill(order: OrderRow, fillPrice: number): Promise<void> {
   await db.orders.put(order)
   await setAccountState(acc)
   const trade: TradeRow = {
+    auto: order.auto,
     order_id: order.id!,
     symbol: order.symbol,
     side: order.side,
@@ -158,6 +158,7 @@ async function applyFill(order: OrderRow, fillPrice: number): Promise<void> {
 // ---------- 下单 ----------
 
 export interface PlaceOrderBody {
+  auto?: AutoFill
   symbol: string
   side: 'buy' | 'sell'
   type: 'market' | 'limit'
@@ -169,6 +170,14 @@ export async function placeOrder(
   body: PlaceOrderBody,
   lastPrice: number
 ): Promise<OrderRow> {
+  const result = await db.transaction('rw', [db.meta, db.positions, db.orders, db.trades],
+    () => submitOrder(body, lastPrice))
+  // 手动下单预检失败时仍保留已撤销记录。
+  if (result instanceof EngineError) throw result
+  return result
+}
+
+async function submitOrder(body: PlaceOrderBody, lastPrice: number): Promise<OrderRow | EngineError> {
   let quantity = Number(body.quantity)
   if (!isFinite(quantity) || quantity <= 0) throw new EngineError('数量必须 > 0')
   quantity = Math.round(quantity * 1e8) / 1e8
@@ -186,6 +195,7 @@ export async function placeOrder(
 
   const acc = await getAccountState()
   const order: OrderRow = {
+    auto: body.auto,
     symbol: body.symbol,
     side: body.side,
     type: body.type,
@@ -206,14 +216,14 @@ export async function placeOrder(
     if (acc.cash < estCost + estFee) {
       order.status = 'cancelled'
       await db.orders.put(order)
-      throw new EngineError(`现金余额不足（需 $${(estCost + estFee).toFixed(2)}，含手续费 $${estFee.toFixed(4)}）`)
+      return new EngineError(`现金余额不足（需 $${(estCost + estFee).toFixed(2)}，含手续费 $${estFee.toFixed(4)}）`)
     }
   } else {
     const pos = await getPosition(body.symbol)
     if (!pos || pos.quantity < quantity) {
       order.status = 'cancelled'
       await db.orders.put(order)
-      throw new EngineError('持仓不足')
+      return new EngineError('持仓不足')
     }
   }
 
@@ -224,12 +234,14 @@ export async function placeOrder(
 }
 
 export async function cancelOrder(id: number): Promise<OrderRow> {
-  const order = await db.orders.get(id)
-  if (!order) throw new EngineError('订单不存在')
-  if (order.status !== 'open') throw new EngineError(`订单状态不可撤销: ${order.status}`)
-  order.status = 'cancelled'
-  await db.orders.put(order)
-  return order
+  return db.transaction('rw', db.orders, async () => {
+    const order = await db.orders.get(id)
+    if (!order) throw new EngineError('订单不存在')
+    if (order.status !== 'open') throw new EngineError(`订单状态不可撤销: ${order.status}`)
+    order.status = 'cancelled'
+    await db.orders.put(order)
+    return order
+  })
 }
 
 export async function listOrders(status?: string): Promise<OrderRow[]> {
@@ -253,28 +265,20 @@ export async function scanLimitOrders(priceOf: (symbol: string) => Promise<numbe
       (order.side === 'buy' && last <= (order.price ?? Infinity)) ||
       (order.side === 'sell' && last >= (order.price ?? -Infinity))
     if (!shouldFill) continue
-    // 成交前再校验一次（与服务器版一致，不足则撤单）
-    const acc = await getAccountState()
-    if (order.side === 'buy') {
-      const estCost = order.quantity * (order.price ?? 0)
-      if (acc.cash < estCost + feeOf(estCost)) {
-        order.status = 'cancelled'
-        await db.orders.put(order)
-        continue
+    // 网络请求不能放在事务中。重新核对挂单，避免多个页面重复成交或覆盖自动交易的余额。
+    await db.transaction('rw', [db.meta, db.positions, db.orders, db.trades], async () => {
+      const current = await db.orders.get(order.id!)
+      if (current?.status !== 'open' || current.created_at !== order.created_at) return
+      const cost = current.quantity * current.price!
+      const enough = current.side === 'buy'
+        ? (await getAccountState()).cash >= cost + feeOf(cost)
+        : ((await getPosition(current.symbol))?.quantity ?? 0) >= current.quantity
+      if (!enough) {
+        await db.orders.update(current.id!, { status: 'cancelled' })
+        return
       }
-    } else {
-      const pos = await getPosition(order.symbol)
-      if (!pos || pos.quantity < order.quantity) {
-        order.status = 'cancelled'
-        await db.orders.put(order)
-        continue
-      }
-    }
-    try {
-      await applyFill(order, order.price!)
-    } catch {
-      /* 单笔失败不拖垮整轮扫描 */
-    }
+      await applyFill(current, current.price!)
+    })
   }
 }
 
@@ -303,12 +307,18 @@ export interface AccountSnapshot {
   positions: PositionView[]
 }
 
+async function readPortfolio() {
+  return {
+    acc: await getAccountState(),
+    posRows: (await db.positions.toArray()).filter(p => p.quantity > 0),
+    allTrades: await db.trades.toArray(),
+  }
+}
+
 export async function buildSnapshot(
   priceOf: (symbol: string) => Promise<number | null>
 ): Promise<AccountSnapshot> {
-  const acc = await getAccountState()
-  const posRows = (await db.positions.toArray()).filter((p) => p.quantity > 0)
-  const allTrades = await db.trades.toArray()
+  const { acc, posRows, allTrades } = await db.transaction('r', [db.meta, db.positions, db.trades], readPortfolio)
   const realized = allTrades.filter((t) => t.side === 'sell').reduce((s, t) => s + (t.realized_pnl || 0), 0)
   const totalFees = allTrades.reduce((s, t) => s + (t.fee || 0), 0)
 
@@ -416,6 +426,7 @@ export async function equityCurve(range: string): Promise<{
 
 export async function resetAccount(initialCapital: number): Promise<void> {
   await db.transaction('rw', [db.meta, db.positions, db.orders, db.trades, db.equity], async () => {
+    await db.meta.delete(AUTO_KEY)
     await db.positions.clear()
     await db.orders.clear()
     await db.trades.clear()
@@ -436,6 +447,10 @@ export interface BackupData {
 }
 
 export async function exportBackup(): Promise<BackupData> {
+  return db.transaction('r', [db.meta, db.positions, db.orders, db.trades, db.equity], readBackup)
+}
+
+async function readBackup(): Promise<BackupData> {
   const acc = await getAccountState()
   return {
     app: 'ai-trading-sim',
@@ -461,6 +476,7 @@ export async function importBackup(data: any): Promise<void> {
     throw new EngineError('备份文件损坏：持仓/订单/成交缺失')
   }
   await db.transaction('rw', [db.meta, db.positions, db.orders, db.trades, db.equity], async () => {
+    await db.meta.delete(AUTO_KEY)
     await db.positions.clear()
     await db.orders.clear()
     await db.trades.clear()

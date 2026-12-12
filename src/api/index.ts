@@ -21,7 +21,7 @@ import {
   scanLimitOrders,
   type AccountSnapshot as EngineSnapshot,
 } from '@/engine/engine'
-import type { OrderRow, TradeRow } from '@/engine/db'
+import type { AutoFill, OrderRow, TradeRow } from '@/engine/db'
 import { DEFAULT_SYMBOLS, getKline, getTicker, getTickers, lastPriceOrNull, type Ticker } from '@/engine/market'
 import { analyzeSymbol } from '@/engine/analysis'
 
@@ -66,6 +66,7 @@ export interface EquityCurve {
 export type EquityRange = '1H' | '1D' | '1W' | '1M' | 'ALL'
 
 export interface Order {
+  auto?: AutoFill
   id: number
   symbol: string
   side: 'buy' | 'sell'
@@ -79,6 +80,7 @@ export interface Order {
 }
 
 export interface Trade {
+  auto?: AutoFill
   id: number
   order_id: number
   symbol: string

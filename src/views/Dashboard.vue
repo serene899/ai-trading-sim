@@ -37,7 +37,7 @@ async function handleImportFile(ev: Event) {
   if (!file) return
   try {
     await ElMessageBox.confirm(
-      '导入备份会整体替换当前账户、持仓和全部记录，确定继续？',
+      '导入备份会关闭自动交易，整体替换当前账户、持仓和全部记录，确定继续？',
       '导入备份',
       { type: 'warning', confirmButtonText: '替换导入', cancelButtonText: '取消' }
     )
@@ -54,7 +54,7 @@ async function handleImportFile(ev: Event) {
 
 async function handleReset() {
   try {
-    const { value } = await ElMessageBox.prompt('输入新的初始资金（USDT）', '重置账户', {
+    const { value } = await ElMessageBox.prompt('重置会关闭自动交易并清空记录。输入新的初始资金（USDT）', '重置账户', {
       inputValue: '10000',
       inputPattern: /^\d+(\.\d+)?$/,
       inputErrorMessage: '请输入正数',

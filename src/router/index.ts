@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { title: 'Market' },
     },
     {
+      path: '/auto',
+      name: 'auto',
+      component: () => import('@/views/AutoTrading.vue'),
+      meta: { title: '自动交易' },
+    },
+    {
       path: '/orders',
       name: 'orders',
       component: () => import('@/views/Orders.vue'),

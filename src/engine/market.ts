@@ -32,7 +32,7 @@ async function okxGet(path: string, params: Record<string, string>): Promise<any
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS)
   try {
-    const resp = await fetch(url.toString(), { signal: ctrl.signal })
+    const resp = await fetch(url.toString(), { signal: ctrl.signal, cache: 'no-store' })
     if (!resp.ok) throw new Error(`OKX HTTP ${resp.status}`)
     const json = await resp.json()
     if (json.code !== '0') throw new Error(`OKX API error: ${json.msg}`)
@@ -120,5 +120,29 @@ export async function lastPriceOrNull(symbol: string): Promise<number | null> {
     return t.last
   } catch {
     return null
+  }
+}
+
+export interface AutoQuote {
+  symbol: string
+  price: number
+  ts: number
+  candles: { time: number; close: number }[]
+}
+
+/** 自动交易不走展示层的过期缓存。K 线缺失时仍可用新鲜报价检查止盈止损。 */
+export async function getAutoQuote(symbol: string): Promise<AutoQuote> {
+  const [[ticker], raw] = await Promise.all([
+    okxGet('/api/v5/market/ticker', { instId: symbol }),
+    okxGet('/api/v5/market/candles', { instId: symbol, bar: '1m', limit: '22' }).catch(() => []),
+  ])
+  if (ticker?.instId !== symbol) throw new Error('未取得对应交易对的报价')
+  return {
+    symbol,
+    price: Number(ticker.last),
+    ts: Number(ticker.ts),
+    candles: raw.filter(c => c?.[8] === '1')
+      .map(c => ({ time: Number(c[0]), close: Number(c[4]) }))
+      .sort((a, b) => a.time - b.time).slice(-21),
   }
 }

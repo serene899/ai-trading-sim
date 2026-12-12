@@ -10,7 +10,15 @@ export interface MetaRow {
   value: any
 }
 
+export const AUTO_KEY = 'autoTrading'
+
+export interface AutoFill {
+  reason: '均线上穿' | '均线下穿' | '止盈' | '止损'
+  candleTime?: number
+}
+
 export interface PositionRow {
+  managed?: boolean // 仅策略独立买入的仓位，手动成交即解除管理
   symbol: string
   quantity: number
   avg_price: number // 含买入手续费摊薄的成本均价（与服务器版口径一致）
@@ -18,6 +26,7 @@ export interface PositionRow {
 }
 
 export interface OrderRow {
+  auto?: AutoFill
   id?: number
   symbol: string
   side: 'buy' | 'sell'
@@ -31,6 +40,7 @@ export interface OrderRow {
 }
 
 export interface TradeRow {
+  auto?: AutoFill
   id?: number
   order_id: number
   symbol: string

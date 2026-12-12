@@ -74,7 +74,12 @@ onUnmounted(() => {
       <!-- Orders -->
       <el-table v-if="activeTab === 'orders'" :data="orders" stripe empty-text="暂无订单">
         <el-table-column prop="id" label="编号" width="60" />
-        <el-table-column prop="symbol" label="交易对" width="120" />
+        <el-table-column prop="symbol" label="交易对" width="120">
+          <template #default="{ row }">
+            {{ row.symbol }}
+            <div v-if="row.auto" class="muted" style="font-size:12px">自动 · {{ row.auto.reason }}</div>
+          </template>
+        </el-table-column>
         <el-table-column label="方向" width="80">
           <template #default="{ row }">
             <span :class="{ up: row.side === 'buy', down: row.side === 'sell' }">
@@ -120,7 +125,12 @@ onUnmounted(() => {
       <el-table v-else :data="trades" stripe empty-text="暂无成交记录">
         <el-table-column prop="id" label="编号" width="60" />
         <el-table-column prop="order_id" label="订单编号" width="90" />
-        <el-table-column prop="symbol" label="交易对" width="120" />
+        <el-table-column prop="symbol" label="交易对" width="120">
+          <template #default="{ row }">
+            {{ row.symbol }}
+            <div v-if="row.auto" class="muted" style="font-size:12px">自动 · {{ row.auto.reason }}</div>
+          </template>
+        </el-table-column>
         <el-table-column label="方向" width="80">
           <template #default="{ row }">
             <span :class="{ up: row.side === 'buy', down: row.side === 'sell' }">

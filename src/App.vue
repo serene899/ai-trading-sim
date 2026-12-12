@@ -2,6 +2,11 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import api from '@/api'
+import { useAutoStore } from '@/store/auto'
+
+const auto = useAutoStore()
+const unmountAuto = auto.mount()
+onUnmounted(unmountAuto)
 
 const connected = ref(false)
 const backendVersion = ref('')
@@ -25,6 +30,7 @@ onMounted(() => {
 const TABS = [
   { path: '/dashboard', label: '总览' },
   { path: '/market', label: '行情交易' },
+  { path: '/auto', label: '自动交易' },
   { path: '/orders', label: '订单记录' },
 ] as const
 
@@ -130,7 +136,11 @@ function onTabClick(e: MouseEvent, path: string) {
       <span class="app-header-title">AI 交易</span>
     </div>
     <div class="spacer" />
-    <div class="status">
+    <RouterLink v-if="auto.running" to="/auto" class="status" style="text-decoration:none">
+      <span class="dot" :class="{ ok: !auto.error }" />
+      {{ auto.error ? '自动交易 · 检查异常' : '自动交易 · 模拟中' }}
+    </RouterLink>
+    <div v-else class="status">
       <span class="dot" :class="{ ok: connected }" />
       {{ connected ? `本地版 · v${backendVersion}` : '未就绪' }}
     </div>
@@ -183,6 +193,13 @@ function onTabClick(e: MouseEvent, path: string) {
           <rect x="15.2" y="5" width="3.6" height="8" rx="1" />
         </svg>
         <span>行情交易</span>
+      </RouterLink>
+      <RouterLink to="/auto" @click="onTabClick($event, '/auto')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11a9 9 0 0 1 15.5-5.2L21 8m0-5v5h-5M21 13a9 9 0 0 1-15.5 5.2L3 16m0 5v-5h5" />
+          <path d="M13 7l-4 6h6l-4 5" />
+        </svg>
+        <span>自动交易</span>
       </RouterLink>
       <RouterLink to="/orders" @click="onTabClick($event, '/orders')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
