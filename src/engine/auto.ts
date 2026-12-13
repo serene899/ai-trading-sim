@@ -1,9 +1,11 @@
+import type { Verdict } from './deepseek'
 import { movingAverage } from './analysis'
 import { AUTO_KEY, db, type AutoFill, type TradeRow } from './db'
 import { applySlippage, engineConfig, getAccountState, placeOrder } from './engine'
 import { DEFAULT_SYMBOLS, type AutoQuote } from './market'
 
 export interface Strategy {
+  ai?: boolean
   symbol: string
   budget: number
   stopPct: number
@@ -75,11 +77,12 @@ export interface CheckResult {
   cross: ReturnType<typeof getCross>
   price: number
   filled?: boolean
+  needsReview?: boolean
 }
 
 /** 请求在事务外完成。下单前在同一写事务中复核开关、持仓和成交记录，跨标签页串行。 */
 export async function runStrategy(
-  runId: string, quote: AutoQuote, isActive: () => boolean,
+  runId: string, quote: AutoQuote, isActive: () => boolean, verdict?: Verdict,
 ): Promise<CheckResult | undefined> {
   return db.transaction('rw', [db.meta, db.positions, db.orders, db.trades], async () => {
     const s = await readSettings()
@@ -105,7 +108,6 @@ export async function runStrategy(
       quantity = pos.quantity
     } else {
       if (!cross) return wait(missing)
-      if (!cross.up) return wait('空仓，等待 MA5 上穿 MA20')
       const open = await db.orders.where('status').equals('open').filter(o => o.symbol === symbol).first()
       if (open) return wait('该交易对有挂单，暂不开仓')
       const trades = await db.trades.toArray()
@@ -117,10 +119,23 @@ export async function runStrategy(
       const unitCost = applySlippage(price, 'buy') * (1 + engineConfig.feeRate)
       quantity = Math.floor(s.budget / unitCost * 1e8) / 1e8
       if (!Number.isFinite(quantity) || quantity <= 0) return wait('预算无法买入最小数量')
-      reason = '均线上穿'
+      if (s.ai) {
+        const last = quote.candles[20].close
+        if (cross.ma5 <= cross.ma20 || last < cross.ma5)
+          return wait('等待上涨趋势 · MA5 需高于 MA20，收盘价需不低于 MA5')
+        if (last > cross.ma5 * 1.01 || Math.abs(price / last - 1) > 0.005)
+          return wait('价格偏离过大，跳过追涨或急跌')
+        if (!verdict || verdict.time !== cross.time || verdict.symbol !== symbol)
+          return { ...wait('趋势符合，等待 DeepSeek 评审'), needsReview: true }
+        if (verdict.action !== 'BUY') return wait('AI 观望 · ' + verdict.reason)
+        reason = 'AI 趋势确认'
+      } else {
+        if (!cross.up) return wait('空仓，等待 MA5 上穿 MA20')
+        reason = '均线上穿'
+      }
     }
     if (!isActive() || !fresh() || Math.floor(now / MINUTE) !== Math.floor(Date.now() / MINUTE)) return
-    const side = reason === '均线上穿' ? 'buy' : 'sell'
+    const side = reason === '均线上穿' || reason === 'AI 趋势确认' ? 'buy' : 'sell'
     const order = await placeOrder({
       symbol, side, type: 'market', quantity, auto: { reason, candleTime: cross?.time },
     }, price)

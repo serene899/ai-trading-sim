@@ -167,3 +167,34 @@ describe('自动交易', () => {
     await expect(getAutoQuote(symbol)).rejects.toThrow('offline')
   })
 })
+
+it('趋势持续时可评审，拒绝过期或观望意见，买入后无密钥也能止损', async () => {
+  await pauseStrategy()
+  await startStrategy({ ...defaults, ai: true })
+  id = (await readSettings()).runId!
+  const q = quote(100.2)
+  q.candles.forEach((c,i) => c.close = 100 + i * 0.01)
+  expect(getCross(q.candles, now)?.up).toBe(false)
+  expect((await check(q))?.needsReview).toBe(true)
+  const decision = {symbol, time:q.candles[20].time, action:'BUY' as const, reason:'延续'}
+  const run = (v: Parameters<typeof runStrategy>[3]) => runStrategy(id,q,()=>true,v)
+  await run({...decision,time:decision.time-minute})
+  await run({...decision,action:'WAIT'})
+  await run({...decision,symbol:'ETH-USDT'})
+  expect(await listTrades()).toHaveLength(0)
+  await Promise.all([run(decision),run(decision)])
+  expect(await listTrades()).toHaveLength(1)
+  await check(quote(95))
+  expect((await listTrades())[0].auto?.reason).toBe('止损')
+})
+
+it('DeepSeek 请求仅发送行情，异常回应不产生许可', async () => {
+  const { review } = await import('../src/engine/deepseek')
+  const mock = vi.fn().mockResolvedValue({ok:true,json:async()=>({choices:[{message:{content:'{"action":"SELL","reason":"x"}'}}]})})
+  vi.stubGlobal('fetch',mock)
+  await expect(review('dummy-token', quote())).rejects.toThrow()
+  const [url, opts] = mock.mock.calls[0]
+  expect(url).toBe('https://api.deepseek.com/chat/completions')
+  expect(opts.body).not.toContain('dummy-token')
+  expect(Object.keys(JSON.parse(JSON.parse(opts.body).messages[1].content))).toEqual(['symbol','closes'])
+})

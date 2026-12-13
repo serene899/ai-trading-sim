@@ -1,3 +1,4 @@
+import { review, type Verdict } from '@/engine/deepseek'
 import { liveQuery } from 'dexie'
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
@@ -13,6 +14,20 @@ export const useAutoStore = defineStore('auto', () => {
   const checkedAt = ref('')
   const error = ref('')
 
+  // 仅当前页面内存持有密钥，不进入 Pinia 状态、数据库或备份。
+  let key = ''
+  const linked = ref(false)
+  const logs = ref<string[]>([])
+  let cached: { id: string; time: number; verdict?: Verdict; failure?: string } | undefined
+  function connect(value: string) {
+    key = value.trim()
+    linked.value = !!key
+    cached = undefined
+  }
+  function log(message: string) {
+    logs.value = [new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' · ' + message, ...logs.value].slice(0, 30)
+  }
+
   function mount() {
     let generation = 0
     let timer: number | undefined
@@ -21,7 +36,9 @@ export const useAutoStore = defineStore('auto', () => {
       clearTimeout(timer)
       const token = ++generation
       const { runId, symbol } = settings.value
-      if (!runId || document.hidden) return
+      if (!runId) return
+      if (document.hidden) { log('进入后台，暂停检查'); return }
+      log(symbol + ' · 开始前台检查')
       result.value = undefined
       checkedAt.value = ''
       error.value = ''
@@ -31,9 +48,30 @@ export const useAutoStore = defineStore('auto', () => {
         try {
           const quote = await getAutoQuote(symbol)
           if (!active()) return
-          const check = await runStrategy(id, quote, active)
+          let check = await runStrategy(id, quote, active)
+          if (active() && check?.needsReview && check.cross) {
+            const time = check.cross.time
+            if (!key) throw new Error('未连接 DeepSeek，请在本页输入密钥。已禁止开仓')
+            if (!cached || cached.id !== id || cached.time !== time) {
+              result.value = check
+              const entry: NonNullable<typeof cached> = { id, time }
+              cached = entry
+              try { entry.verdict = await review(key, quote) }
+              catch (e) { entry.failure = e instanceof Error ? e.message : '评审失败' }
+              if (!active() || cached !== entry) return
+            }
+            if (!cached.verdict) throw new Error((cached.failure || '评审中断') + '，本分钟不开仓')
+            // 重新获取现价，并在原事务中复核开关、仓位、资金和风险限额。
+            const entry = cached
+            const fresh = await getAutoQuote(symbol)
+            if (!active() || cached !== entry) return
+            check = await runStrategy(id, fresh, active, entry.verdict)
+            if (check?.needsReview) check.message = '评审已跨分钟，等待下一轮'
+            if (check?.filled && check.message.startsWith('AI')) check.message += ' · ' + entry.verdict!.reason
+          }
           if (!active() || !check) return
           result.value = check
+          log(check.message)
           error.value = ''
         } catch (e) {
           if (!active()) return
@@ -42,6 +80,7 @@ export const useAutoStore = defineStore('auto', () => {
             ? e.message : '无法完成检查，请确认网络和 OKX 行情'
         } finally {
           if (active()) {
+            if (error.value) log(error.value)
             checkedAt.value = new Date().toISOString()
             timer = window.setTimeout(() => tick(id), 15_000)
           }
@@ -74,5 +113,5 @@ export const useAutoStore = defineStore('auto', () => {
       document.removeEventListener('visibilitychange', reschedule)
     }
   }
-  return { settings, ready, running, result, checkedAt, error, mount }
+  return { connect, linked, logs, settings, ready, running, result, checkedAt, error, mount }
 })

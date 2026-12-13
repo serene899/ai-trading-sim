@@ -13,6 +13,11 @@ const auto = useAutoStore()
 const form = ref<Strategy>({ ...auto.settings })
 watch(() => auto.settings, s => { form.value = { ...s } })
 const busy = ref(false)
+const secret = ref('')
+function connect() {
+  auto.connect(secret.value)
+  secret.value = ''
+}
 const cash = ref(0)
 const managed = shallowRef<PositionRow>()
 const trades = shallowRef<TradeRow[]>([])
@@ -32,7 +37,10 @@ async function toggle() {
   busy.value = true
   try {
     if (auto.running) await pauseStrategy()
-    else await startStrategy(form.value)
+    else {
+      if (form.value.ai && !auto.linked) throw new Error('请先在本页设置 DeepSeek 密钥')
+      await startStrategy(form.value)
+    }
   } catch (e) {
     ElMessage.error(e instanceof Error ? e.message : '策略设置失败')
   } finally {
@@ -61,8 +69,25 @@ const fields = [
     </header>
     <div class="layout">
       <section class="panel">
-        <h2 class="section-title">双均线策略 · 1 分钟</h2>
-        <p v-if="!auto.running">MA5 上穿 MA20 时买入一笔，下穿或触发止盈止损时全部卖出。只看已收盘的 K 线。</p>
+        <h2 class="section-title">{{ form.ai ? 'DeepSeek 趋势评审' : '双均线策略' }} · 1 分钟</h2>
+        <label v-if="!auto.running">策略
+          <select aria-label="策略" v-model="form.ai">
+            <option :value="undefined">均线上穿</option>
+            <option :value="true">DeepSeek 趋势</option>
+          </select>
+        </label>
+        <div v-if="form.ai">
+          <p>MA5 高于 MA20 且收盘价不低于 MA5 时也可评审。收盘高出 MA5 超过 1% 或现价偏离收盘超过 0.5% 时跳过。仅 AI 同意才模拟买入。</p>
+          <p class="foot">仅向 DeepSeek 官方发送交易对和 21 根收盘价。每页每根候选 K 线评审一次，按量计费。密钥只留在本页内存，刷新后需重新输入，请只开一个页面。</p>
+          <div v-if="!auto.linked">
+            <label>API 密钥<input class="secret" type="password" autocomplete="off" aria-label="DeepSeek API 密钥" v-model="secret" placeholder="仅本页使用" /></label>
+            <el-button :disabled="!secret.trim()" @click="connect">本页使用此密钥</el-button>
+          </div>
+          <el-button v-else @click="auto.connect('')">清除本页密钥</el-button>
+          <p class="warning" v-if="auto.running && !auto.linked">未设置密钥，禁止新开仓。卖出风控仍运行。</p>
+          <p class="foot">下穿、止盈、止损由本机独立执行。AI 出错时不开仓。</p>
+        </div>
+        <p v-if="!auto.running && !form.ai">MA5 上穿 MA20 时买入一笔，下穿或触发止盈止损时全部卖出。只看已收盘的 K 线。</p>
         <form @submit.prevent="toggle">
           <div v-if="auto.running" class="summary">
             <div class="line"><strong>{{ form.symbol }}</strong>每次 {{ fmt(form.budget) }} USDT</div>
@@ -116,6 +141,11 @@ const fields = [
           </p>
         </section>
 
+        <details class="panel">
+          <summary>本页检查记录 · 最近 30 条</summary>
+          <p v-if="!auto.logs.length">尚未检查。锁屏或切到后台时不会运行。</p>
+          <p class="foot" v-for="(line, i) in auto.logs" :key="i">{{ line }}</p>
+        </details>
         <section class="panel">
           <div class="line">
             <h2 class="section-title">最近自动成交</h2>
@@ -164,6 +194,7 @@ input, select {
   border: none; text-align: right; text-align-last: right; min-height: 44px; border-radius: 6px;
   opacity: 1; -webkit-text-fill-color: var(--text-main);
 }
+input.secret { width: 62%; }
 input { width: 100%; min-width: 0; }
 .amount small { text-align: right; min-width: 40px; }
 .el-button { width: 100%; height: 48px; margin-top: 16px; font-weight: 600; }

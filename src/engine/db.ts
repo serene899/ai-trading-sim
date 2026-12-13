@@ -13,7 +13,7 @@ export interface MetaRow {
 export const AUTO_KEY = 'autoTrading'
 
 export interface AutoFill {
-  reason: '均线上穿' | '均线下穿' | '止盈' | '止损'
+  reason: 'AI 趋势确认' | '均线上穿' | '均线下穿' | '止盈' | '止损'
   candleTime?: number
 }
 
