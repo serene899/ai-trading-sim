@@ -51,8 +51,9 @@ function onSubmitted() {
 
 <template>
   <div class="page">
+    <h1>行情交易</h1>
     <div class="market-toolbar">
-      <el-select v-model="store.currentSymbol" style="width:180px">
+      <el-select v-model="store.currentSymbol" class="symbol-selector">
         <el-option v-for="s in store.symbols" :key="s" :label="s" :value="s" />
       </el-select>
       <el-radio-group v-model="interval" size="small">
@@ -86,7 +87,7 @@ function onSubmitted() {
       </div>
     </div>
 
-    <div class="muted" style="font-size:12px;margin-bottom:12px">
+    <div class="muted" style="font-size:14px;margin-bottom:12px">
       行情来源：OKX 公共行情 · 每 5 秒刷新
       <span v-if="analysis">· 分析更新于 {{ formatDateTime(analysis.updated_at) }}</span>
     </div>
@@ -123,7 +124,7 @@ function onSubmitted() {
         <ul v-if="analysis.notes.length" style="margin:12px 0 0;padding-left:18px;line-height:1.8">
           <li v-for="(n, i) in analysis.notes" :key="i">{{ n }}</li>
         </ul>
-        <p class="muted" style="font-size:12px;margin:14px 0 0">⚠️ {{ analysis.disclaimer }}</p>
+        <p class="muted" style="font-size:14px;margin:14px 0 0">⚠️ {{ analysis.disclaimer }}</p>
       </template>
       <p v-else class="muted" style="margin:0">分析加载中，或行情接口暂时不可用。</p>
     </div>
@@ -135,7 +136,7 @@ function onSubmitted() {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
 .market-toolbar .spacer { flex: 1; }
@@ -153,7 +154,7 @@ function onSubmitted() {
   min-width: 0;
 }
 .ticker-cell .muted {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
 }
 .ticker-cell > div:last-child {
@@ -170,7 +171,7 @@ function onSubmitted() {
 .market-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 18px;
+  gap: 16px;
 }
 .analysis-grid {
   display: grid;
@@ -187,7 +188,18 @@ function onSubmitted() {
 }
 @media (max-width: 1100px) {
   .market-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+.symbol-selector { width: 180px; }
+@media (max-width: 700px) {
+  .symbol-selector { width: 100%; }
+  .market-toolbar .spacer { display: none; }
+  .ticker-summary {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    width: 100%; background: var(--surface); padding: 16px; border-radius: 16px;
+  }
+  .ticker-cell > div:last-child { font-size: 17px; white-space: normal; overflow-wrap: anywhere; }
+  .analysis-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
 }
 </style>

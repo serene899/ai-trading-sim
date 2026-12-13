@@ -55,6 +55,7 @@ async function handleImportFile(ev: Event) {
 async function handleReset() {
   try {
     const { value } = await ElMessageBox.prompt('重置会关闭自动交易并清空记录。输入新的初始资金（USDT）', '重置账户', {
+      cancelButtonText: '取消', confirmButtonText: '重置账户',
       inputValue: '10000',
       inputPattern: /^\d+(\.\d+)?$/,
       inputErrorMessage: '请输入正数',
@@ -83,7 +84,7 @@ onUnmounted(() => {
 <template>
   <div class="page">
     <div class="dashboard-header">
-      <h2 class="section-title" style="margin:0">账户总览</h2>
+      <h1>账户总览</h1>
       <div class="dashboard-actions">
         <el-button size="small" :loading="loading" @click="refresh">刷新数据</el-button>
         <el-button size="small" type="danger" plain @click="handleReset">重置账户</el-button>
@@ -138,48 +139,48 @@ onUnmounted(() => {
 
     <div class="panel">
       <h2 class="section-title">我的持仓</h2>
-      <el-table :data="store.account?.positions ?? []" stripe empty-text="暂无持仓，去「行情交易」页买入吧">
-        <el-table-column prop="symbol" label="交易对" />
-        <el-table-column prop="quantity" label="数量" :formatter="(r: any) => fmt(r.quantity, 6)" />
-        <el-table-column prop="avg_price" label="持仓均价" :formatter="(r: any) => fmt(r.avg_price, 4)" />
-        <el-table-column prop="last_price" label="现价" :formatter="(r: any) => fmt(r.last_price, 4)" />
-        <el-table-column prop="market_value" label="市值" :formatter="(r: any) => '$' + fmt(r.market_value)" />
-        <el-table-column label="盈亏">
-          <template #default="{ row }">
-            <span :class="{ up: row.unrealized_pnl >= 0, down: row.unrealized_pnl < 0 }">
-              ${{ fmt(row.unrealized_pnl) }} ({{ fmt(row.pnl_pct) }}%)
-            </span>
-          </template>
-        </el-table-column>
-      </el-table>
+      <p v-if="!store.account?.positions.length" class="empty">暂无持仓，去「行情交易」页买入吧</p>
+      <article v-for="row in store.account?.positions" :key="row.symbol" class="record">
+        <h3>{{ row.symbol }}</h3>
+        <dl>
+          <div><dt>数量</dt><dd>{{ fmt(row.quantity, 6) }}</dd></div>
+          <div><dt>持仓均价</dt><dd>{{ fmt(row.avg_price, 4) }}</dd></div>
+          <div><dt>现价</dt><dd>{{ fmt(row.last_price, 4) }}</dd></div>
+          <div><dt>市值</dt><dd>${{ fmt(row.market_value) }}</dd></div>
+          <div><dt>盈亏</dt><dd :class="{ up: row.unrealized_pnl >= 0, down: row.unrealized_pnl < 0 }">
+            ${{ fmt(row.unrealized_pnl) }} ({{ fmt(row.pnl_pct) }}%)
+          </dd></div>
+        </dl>
+      </article>
     </div>
 
     <div style="height:24px" />
 
     <div class="panel">
       <h2 class="section-title">热门行情</h2>
-      <div class="muted" style="font-size:12px;margin:-6px 0 10px">行情来源：OKX 公共行情 · 每 5 秒刷新</div>
-      <el-table :data="store.tickers" stripe empty-text="行情加载中...">
-        <el-table-column prop="symbol" label="交易对" />
-        <el-table-column label="最新价" :formatter="(r: any) => fmt(r.last, 4)" />
-        <el-table-column label="24小时涨跌">
-          <template #default="{ row }">
-            <span :class="{ up: (row.change24h ?? 0) >= 0, down: (row.change24h ?? 0) < 0 }">
-              {{ fmt((row.change24h ?? 0) * 100, 2) }}%
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="24小时最高" :formatter="(r: any) => fmt(r.high24h, 4)" />
-        <el-table-column label="24小时最低" :formatter="(r: any) => fmt(r.low24h, 4)" />
-        <el-table-column label="24小时成交量" :formatter="(r: any) => fmt(r.vol24h, 2)" />
-      </el-table>
+      <div class="muted" style="font-size:14px;margin:-6px 0 10px">行情来源：OKX 公共行情 · 每 5 秒刷新</div>
+      <p v-if="!store.tickers.length" class="empty">行情加载中...</p>
+      <article v-for="row in store.tickers" :key="row.symbol" class="record">
+        <div class="record-title">
+          <h3>{{ row.symbol }}</h3>
+          <strong><span class="muted">最新价 </span>{{ fmt(row.last, 4) }}</strong>
+        </div>
+        <dl>
+          <div><dt>24小时涨跌</dt><dd :class="{ up: (row.change24h ?? 0) >= 0, down: (row.change24h ?? 0) < 0 }">
+            {{ fmt((row.change24h ?? 0) * 100, 2) }}%
+          </dd></div>
+          <div><dt>24小时成交量</dt><dd>{{ fmt(row.vol24h, 2) }}</dd></div>
+          <div><dt>24小时最高</dt><dd>{{ fmt(row.high24h, 4) }}</dd></div>
+          <div><dt>24小时最低</dt><dd>{{ fmt(row.low24h, 4) }}</dd></div>
+        </dl>
+      </article>
     </div>
 
     <div style="height:24px" />
 
     <div class="panel">
       <h2 class="section-title">数据备份</h2>
-      <p class="muted" style="font-size:12px;margin:-6px 0 12px;line-height:1.7">
+      <p class="muted" style="font-size:14px;margin:-6px 0 12px;line-height:1.7">
         本地版的数据只存在这台手机上，换手机或清浏览器数据会丢。定期导出一份备份存到「文件」里，
         需要时用导入恢复（导入会整体替换当前数据）。
       </p>
@@ -201,8 +202,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18px;
-  gap: 12px;
+  margin-bottom: 16px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .dashboard-actions {

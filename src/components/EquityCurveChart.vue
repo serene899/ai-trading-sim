@@ -9,6 +9,7 @@
  */
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import VChart from 'vue-echarts'
+import { useChartPalette } from './useChartPalette'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
@@ -46,22 +47,13 @@ async function refresh() {
 
 // 盈亏色调
 const isUp = computed(() => (curve.value?.change ?? 0) >= 0)
-const accentColor = computed(() =>
-  isUp.value ? 'var(--up)' : 'var(--down)'
-)
-// ECharts 需要实际的色值（不能用 CSS 变量），取运行时 computed style
-function cssVar(name: string): string {
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim()
-}
+const palette = useChartPalette()
 
 const chartOption = computed(() => {
   const c = curve.value
   if (!c || !c.points.length) return null
-  const upColor = cssVar('--up') || '#30d158'
-  const downColor = cssVar('--down') || '#ff453a'
-  const lineColor = isUp.value ? upColor : downColor
+  const colors = palette.value
+  const lineColor = isUp.value ? colors.up : colors.down
   const toRgba = (hex: string, alpha: number) => {
     // 支持 #rrggbb
     const h = hex.replace('#', '')
@@ -80,10 +72,10 @@ const chartOption = computed(() => {
       containLabel: true,
     },
     tooltip: {
-      trigger: 'axis',
-      backgroundColor: 'rgba(44, 44, 46, 0.92)',
-      borderColor: 'rgba(84, 84, 88, 0.4)',
-      textStyle: { color: '#f5f5f7', fontSize: 12 },
+      trigger: 'axis', triggerOn: 'click', confine: true,
+      backgroundColor: colors.panel,
+      borderColor: colors.grid,
+      textStyle: { color: colors.text, fontSize: 12 },
       padding: [8, 12],
       formatter: (params: any) => {
         const p = params[0]
@@ -92,7 +84,7 @@ const chartOption = computed(() => {
         const tsStr = ts.toLocaleString('zh-CN', { hour12: false })
         return `
           <div style="line-height:1.6">
-            <div style="color:#ebebf599;font-size:11px">${tsStr}</div>
+            <div style="color:var(--secondary);font-size:13px">${tsStr}</div>
             <div style="font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">
               $${v.toLocaleString(undefined, {
                 minimumFractionDigits: 2,
@@ -109,8 +101,8 @@ const chartOption = computed(() => {
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
-        color: 'rgba(235, 235, 245, 0.45)',
-        fontSize: 10,
+        color: colors.label,
+        fontSize: 12, hideOverlap: true,
         // 只显示几个稀疏的刻度
         interval: Math.max(0, Math.floor(c.points.length / 6) - 1),
         formatter: (value: string) => {
@@ -134,8 +126,8 @@ const chartOption = computed(() => {
       axisLine: { show: false },
       axisTick: { show: false },
       axisLabel: {
-        color: 'rgba(235, 235, 245, 0.4)',
-        fontSize: 10,
+        color: colors.label,
+        fontSize: 12, hideOverlap: true,
         formatter: (v: number) => {
           if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + 'M'
           if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + 'K'
@@ -143,7 +135,7 @@ const chartOption = computed(() => {
         },
       },
       splitLine: {
-        lineStyle: { color: 'rgba(84, 84, 88, 0.22)', type: 'dashed' },
+        lineStyle: { color: colors.grid, type: 'dashed' },
       },
     },
     series: [
@@ -174,7 +166,7 @@ const chartOption = computed(() => {
               symbolSize: 10,
               itemStyle: {
                 color: lineColor,
-                borderColor: '#fff',
+                borderColor: colors.panel,
                 borderWidth: 2,
                 shadowBlur: 10,
                 shadowColor: toRgba(lineColor, 0.8),
@@ -265,12 +257,8 @@ watch(range, refresh)
 <style scoped>
 .equity-chart {
   background: var(--bg-panel);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px 22px 14px;
-  box-shadow: var(--shadow-card), var(--ring-inner);
+  padding: 16px;
 }
 
 .chart-header {
@@ -284,7 +272,7 @@ watch(range, refresh)
 
 .chart-summary { min-width: 0; }
 .summary-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-sub);
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -310,19 +298,19 @@ watch(range, refresh)
 .range-switch {
   display: flex;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--track);
   border-radius: 10px;
-  padding: 3px;
+  padding: 4px;
 }
 .range-btn {
   appearance: none;
   border: 0;
   background: transparent;
   color: var(--text-sub);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  padding: 4px 12px;
+  padding: 4px 8px; flex: 1;
   border-radius: 8px;
   cursor: pointer;
   font-family: inherit;
@@ -330,9 +318,9 @@ watch(range, refresh)
 }
 .range-btn:hover { color: var(--text-main); }
 .range-btn.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--selection);
   color: var(--text-main);
-  box-shadow: var(--ring-inner);
+  font-weight: 700;
 }
 
 .chart-body {
@@ -355,6 +343,7 @@ watch(range, refresh)
 
 @media (max-width: 600px) {
   .chart-body { height: 200px; }
+  .range-switch { width: 100%; }
   .summary-value { font-size: 26px; }
 }
 </style>

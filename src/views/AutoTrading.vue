@@ -52,7 +52,7 @@ const fields = [
 </script>
 
 <template>
-  <main class="page strategy">
+  <div class="page strategy">
     <header>
       <h1>自动交易</h1>
       <span class="badge" :class="{ active: auto.running }">
@@ -142,33 +142,32 @@ const fields = [
         </details>
       </div>
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>
 .strategy { max-width: 980px; }
 header, .line, label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-header { margin-bottom: 18px; }
-h1 { font-size: 26px; margin: 0; }
-.badge { font-size: 12px; padding: 6px 11px; border-radius: 20px; background: var(--accent-soft); }
+header { margin-bottom: 16px; flex-wrap: wrap; }
+.badge { font-size: 13px; padding: 6px 11px; border-radius: 20px; background: var(--accent-soft); }
 .active { color: var(--up); background: var(--up-soft); }
 .layout, .monitor { display: grid; gap: 16px; align-items: start; }
 @media (min-width: 800px) { .layout { grid-template-columns: 1fr 1fr; } }
-h2.section-title { margin: 0; font-size: 17px; }
-p, .balance { line-height: 1.6; font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; }
-.foot, small, .balance, .metrics { font-size: 12px; color: var(--text-sub); }
+h2.section-title { margin: 0; font-size: 19px; }
+p, .balance { line-height: 1.5; font-size: 17px; color: var(--text-secondary); margin: 10px 0 0; }
+.foot, small, .balance, .metrics { font-size: 13px; color: var(--text-sub); }
 fieldset { padding: 0; border: none; margin: 12px 0 0; min-width: 0; }
-label { min-height: 51px; border-bottom: 1px solid var(--border); font-size: 15px; }
+label { min-height: 56px; border-bottom: 1px solid var(--border); font-size: 17px; }
 .amount, select { display: flex; align-items: center; justify-content: flex-end; width: 51%; }
 input, select {
-  font: inherit; font-size: 16px; color: var(--text-main); background: transparent;
-  border: none; text-align: right; text-align-last: right; min-height: 42px; border-radius: 6px;
-  color-scheme: dark; opacity: 1; -webkit-text-fill-color: var(--text-main);
+  font: inherit; font-size: 17px; color: var(--text-main); background: transparent;
+  border: none; text-align: right; text-align-last: right; min-height: 44px; border-radius: 6px;
+  opacity: 1; -webkit-text-fill-color: var(--text-main);
 }
 input { width: 100%; min-width: 0; }
 .amount small { text-align: right; min-width: 40px; }
-.el-button { width: 100%; height: 46px; margin-top: 16px; font-weight: 600; }
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 18px; }
+.el-button { width: 100%; height: 48px; margin-top: 16px; font-weight: 600; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; overflow-wrap: anywhere; }
 .metrics b { display: block; color: var(--text-main); margin-top: 6px; font-size: clamp(13px, 3.7vw, 17px); }
 .summary { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .summary .line { font-size: 14px; flex-wrap: wrap; line-height: 1.6; }
@@ -178,6 +177,6 @@ input { width: 100%; min-width: 0; }
 .trade { font-size: 13px; flex-wrap: wrap; }
 .trade div:last-child { text-align: right; }
 .trade small { display: block; margin-top: 4px; }
-a { font-size: 13px; color: var(--text-secondary); text-decoration: none; }
-summary { cursor: pointer; font-weight: 600; }
+a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--accent); text-decoration: none; }
+summary { line-height: 44px; cursor: pointer; font-weight: 600; }
 </style>

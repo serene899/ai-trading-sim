@@ -288,7 +288,7 @@ const percents = [0.25, 0.5, 0.75, 1]
   width: 100%;
   padding: 10px 0;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 17px;
   letter-spacing: -0.01em;
 }
 /* 买入选中 —— Apple 绿 */
@@ -296,50 +296,49 @@ const percents = [0.25, 0.5, 0.75, 1]
   background: var(--up) !important;
   border-color: var(--up) !important;
   box-shadow: -1px 0 0 0 var(--up) !important;
-  color: #fff !important;
+  color: var(--on-tint) !important;
 }
 /* 卖出选中 —— Apple 红 */
 .side-switch :deep(.el-radio-button:last-child .el-radio-button__original-radio:checked + .el-radio-button__inner) {
   background: var(--down) !important;
   border-color: var(--down) !important;
   box-shadow: -1px 0 0 0 var(--down) !important;
-  color: #fff !important;
+  color: var(--on-tint) !important;
 }
 
 .amount-label {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 17px;
   width: 100%;
   flex-wrap: wrap;
 }
 .hint-right {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
-  text-align: right;
-  flex: 1;
+  text-align: left;
+  flex-basis: 100%;
   min-width: 0;
 }
 .hint-right b { color: var(--text-main); margin: 0 3px; font-weight: 600; }
 .accent-tag {
   color: var(--accent);
-  font-size: 11px;
+  font-size: 13px;
   border: 1px solid var(--accent);
   border-radius: 4px;
   padding: 1px 5px;
   margin-left: 6px;
-  opacity: 0.85;
   white-space: nowrap;
 }
 
 .convert-hint {
   margin-top: 8px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--page);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-sub);
   line-height: 1.7;
 }
@@ -367,7 +366,7 @@ const percents = [0.25, 0.5, 0.75, 1]
 .submit-btn {
   width: 100%;
   height: 44px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.01em;
   border-radius: 12px !important;

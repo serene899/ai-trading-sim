@@ -12,7 +12,9 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 app.use(ElementPlus)
-app.mount('#app')
 
-// 深色模式固定开启
-document.documentElement.classList.add('dark')
+const appearance = window.matchMedia('(prefers-color-scheme: dark)')
+const syncAppearance = () => document.documentElement.classList.toggle('dark', appearance.matches)
+syncAppearance()
+appearance.addEventListener('change', syncAppearance)
+app.mount('#app')

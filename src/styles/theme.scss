@@ -1,829 +1,209 @@
-/* =========================================================
- *  Apple-style Dark Theme
- *  参考: macOS Big Sur / Sonoma 深色模式 + iOS 控件质感
- *  设计原则: 大留白 / 圆角 / 毛玻璃 / 低饱和 / 柔和阴影
- * ========================================================= */
-
+/* Safari 用动态视口。主内容独立滚动，底栏始终占一行。 */
 :root {
-  /* 基础背景（类 macOS 深色） */
-  --bg-base: #1c1c1e;
-  --bg-grad-top: #2a2a2d;
-  --bg-grad-bottom: #141416;
-  --bg-elevated: #2c2c2e;
-  --bg-panel: rgba(44, 44, 46, 0.72);
-  --bg-panel-solid: #2c2c2e;
-  --bg-overlay: rgba(28, 28, 30, 0.85);
-  /* 旧变量兼容 */
-  --bg-panel-2: #1f1f21;
-
-  /* 分隔线（Apple 惯用的细腻灰） */
-  --border: rgba(84, 84, 88, 0.4);
-  --border-strong: rgba(84, 84, 88, 0.65);
-
-  /* 文字（Apple 语义色） */
-  --text-main: #f5f5f7;
-  --text-secondary: #ebebf5cc;
-  --text-sub: #ebebf599;
-  /* v2.1.3：三级文字原 40% 白在面板上仅 3.18–3.40:1 不达标；提到 55%（实算面板 4.68:1 / 底 5.22:1） */
-  --text-tertiary: #ebebf58c;
-
-  /* v2.1.8 主题黑 + Deep Apple：大标题/列表行/弹层 detent 手感 */
-  --accent: #f5f5f7;
-  --nav-pill-bg: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0.1) 38%, rgb(255 255 255 / 0.06) 58%, rgb(245 245 247 / 0.22) 100%);
-  --nav-pill-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.45),
-    inset 0 0 0 1px rgb(255 255 255 / 0.22),
-    inset 1px 0 1px rgb(255 255 255 / 0.18),
-    inset -1px 0 1px rgb(255 255 255 / 0.12),
-    inset 0 -7px 13px rgb(245 245 247 / 0.12),
-    inset 0 -1px 0 rgb(0 0 0 / 0.35),
-    0 10px 24px rgb(0 0 0 / 0.45),
-    0 2px 6px rgb(0 0 0 / 0.35);
-  --nav-pill-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 92%);
-  --nav-pill-caustic: radial-gradient(62% 95% at 50% 100%, rgb(245 245 247 / 0.28), rgb(245 245 247 / 0) 70%);
-  --accent-hover: #ffffff;
-  --accent-soft: rgba(245, 245, 247, 0.14);
-
-  /* 涨跌（仿 Apple Stocks，略降低饱和） */
-  --up: #30d158;
-  --up-soft: rgba(48, 209, 88, 0.15);
-  --down: #ff453a;
-  --down-soft: rgba(255, 69, 58, 0.15);
-  --warn: #ff9f0a;
-  --warn-soft: rgba(255, 159, 10, 0.12);
-
-  /* 圆角（Apple 偏爱大圆角） */
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 22px;
-
-  /* 阴影（柔和投影 + 内描边） */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
-  --ring-inner: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-
-  /* Liquid Glass 加深轮（v2.1.5，深色专用；仅显示层）：
-     玻璃只许用在功能层——底部胶囊导航 / 顶栏 / 弹层，内容面板保持实色。
-     iPhone Safari：填充略加深 + 双沿 rim + 合成层，避免 backdrop-filter 发虚。 */
-  --glass-fill: rgba(28, 28, 32, 0.7);
-  /* 弹层强配方：小字对比保 ≥4.5:1 */
-  --glass-fill-strong: rgba(30, 30, 34, 0.88);
-  --glass-blur: blur(28px) saturate(1.7);
-  --glass-blur-strong: blur(40px) saturate(1.85);
-  --glass-rim: rgba(255, 255, 255, 0.34);
-  --glass-rim-outer: rgba(0, 0, 0, 0.45);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 0.5px var(--glass-rim-outer),
-    0 10px 36px rgba(0, 0, 0, 0.4);
-  --glass-shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 0.5px var(--glass-rim-outer),
-    0 14px 44px rgba(0, 0, 0, 0.48),
-    0 2px 8px rgba(0, 0, 0, 0.28);
-  --glass-band: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0) 55%
-  );
-
-  /* Spring 动效曲线 */
-  --ease-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
-  --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.4, 1);
-
-  /* 字体（SF Pro 优先） */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue',
-    Helvetica, Arial, sans-serif;
-  --font-mono: 'SF Mono', 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+  color-scheme: light dark;
+  --page: #f2f2f7; --surface: #fff; --text: #17171b; --secondary: #565660;
+  --line: #d9d9df; --track: #e4e4ea; --selection: #fff; --destructive: #b02020;
+  --bar: rgb(249 249 251 / 96%); --on-tint: #fff;
 }
-
-* {
-  box-sizing: border-box;
-  /* App 化手感（v2.1.1）：去掉点按时的灰色高亮闪烁 */
-  -webkit-tap-highlight-color: transparent;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #000; --surface: #1c1c1e; --text: #fafafa; --secondary: #bebec8;
+    --line: #39393e; --track: #303034; --selection: #55555d; --destructive: #ff8984;
+    --bar: rgb(22 22 24 / 96%); --on-tint: #101014;
+  }
 }
-
-html,
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
 body {
-  /* App 化手感（v2.1.1）：消除 300ms 点按延迟与双击缩放 */
-  touch-action: manipulation;
-  /* App 化手感（v2.1.1）：去掉下拉刷新与橡皮筋回弹 */
-  overscroll-behavior: none;
-}
-
-body {
-  /* App 化手感（v2.1.1）：UI 区域禁文字选择、禁长按弹出系统菜单，像原生 App */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  /* 主文档滚动保持惯性（旧 iOS 需要显式开启） */
-  -webkit-overflow-scrolling: touch;
-}
-
-/* 输入框/文本域是例外：里面的文字要能正常选择、编辑、长按粘贴 */
-input,
-textarea,
-[contenteditable='true'] {
-  user-select: text;
-  -webkit-user-select: text;
-  -webkit-touch-callout: default;
-}
-
-html,
-body,
-#app {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  background: radial-gradient(
-      ellipse at top,
-      var(--bg-grad-top) 0%,
-      var(--bg-base) 45%,
-      var(--bg-grad-bottom) 100%
-    )
-    fixed;
-  color: var(--text-main);
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  font-size: 14px;
-  letter-spacing: -0.01em;
+  margin: 0; background: var(--page); color: var(--text);
+  font: 400 17px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  min-height: 100vh;
+}
+button, input, select, textarea, summary, [role="button"], a { touch-action: manipulation; }
+button, input:not([type=hidden]), select, textarea, summary, [role="button"], .tap {
+  min-width: 44px; min-height: 44px;
+}
+input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 17px; min-width: 0; max-width: 100%; }
+input::placeholder, textarea::placeholder { color: var(--secondary); opacity: 1; }
+button, summary, .tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled), [role=button]:active, summary:active, .tap:active { opacity: .68; }
+:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.native-shell {
+  height: 100vh; height: 100dvh; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+}
+.native-content { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 64px 24px; }
+.native-bar {
+  flex: none; box-sizing: border-box; width: 100%; display: flex; align-items: stretch; justify-content: center;
+  padding: 0 0 env(safe-area-inset-bottom,0px); background: var(--bar);
+  border-top: .5px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.native-bar > :is(button,a) {
+  display: flex; flex: 1 1 0; align-items: center; justify-content: center; flex-direction: column;
+  gap: 2px; padding: 4px 0; min-height: 56px; min-width: 44px; max-width: 160px;
+  font: 500 12px/1.25 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: none; color: var(--secondary); border: 0; border-radius: 0; text-decoration: none;
+}
+.native-bar > [aria-current=page] { color: var(--tint); font-weight: 700; }
+.native-bar svg { width: 24px; height: 24px; }
+.native-bar > :active { background: var(--track); }
+@media (prefers-reduced-transparency: reduce) { .native-bar { background: var(--surface); backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- Element Plus 深色覆盖 ---------- */
-html.dark {
-  --el-bg-color: var(--bg-panel-solid);
-  --el-bg-color-overlay: var(--bg-elevated);
-  --el-bg-color-page: transparent;
-  --el-border-color: var(--border);
-  --el-border-color-light: var(--border);
-  --el-border-color-lighter: var(--border);
-  --el-fill-color-blank: var(--bg-elevated);
-  --el-fill-color: var(--bg-elevated);
-  --el-text-color-primary: var(--text-main);
-  --el-text-color-regular: var(--text-main);
-  --el-text-color-secondary: var(--text-sub);
-  --el-color-primary: var(--accent);
-  --el-color-primary-light-3: var(--accent);
-  --el-color-primary-light-5: var(--accent);
-  --el-color-primary-light-7: var(--accent-soft);
-  --el-color-primary-light-8: var(--accent-soft);
-  --el-color-primary-light-9: var(--accent-soft);
-  --el-color-success: var(--up);
-  --el-color-danger: var(--down);
-  --el-color-warning: var(--warn);
+:root, html.dark {
+  --tint: #005bc2; --accent: var(--tint); --accent-soft: #dfedff;
+  --up: #087239; --up-soft: #d8f3e4; --down: #b02020; --warn: #884500;
+  --text-main: var(--text); --text-secondary: var(--secondary); --text-sub: var(--secondary);
+  --border: var(--line); --radius: 16px; --bg-panel: var(--surface);
+  --el-color-primary: var(--tint); --el-color-success: var(--up); --el-color-danger: var(--down);
+  --el-text-color-primary: var(--text); --el-text-color-regular: var(--text);
+  --el-text-color-secondary: var(--secondary); --el-text-color-placeholder: var(--secondary);
+  --el-bg-color: var(--surface); --el-bg-color-overlay: var(--surface);
+  --el-border-color: var(--line); --el-fill-color-blank: var(--surface);
+  --el-font-size-base: 17px; --el-font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --el-component-size: 48px;
 }
-
-/* Element Plus 组件细节微调 */
-.el-button {
-  border-radius: 10px !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.01em;
-  transition: all 0.2s ease, transform 0.3s var(--ease-spring-soft);
-}
-/* v2.1.4：按压反馈统一——轻缩放 + spring 回弹（!important 压过 primary hover 的位移） */
-.el-button:active {
-  transform: scale(0.96) !important;
-}
-/* Primary 实心按钮：蓝底白字 */
-.el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #1c1c1e !important;
-}
-.el-button--primary:not(.is-plain):not(.is-text):not(.is-link):hover,
-.el-button--primary:not(.is-plain):not(.is-text):not(.is-link):focus {
-  background: var(--accent-hover) !important;
-  border-color: var(--accent-hover) !important;
-  color: #1c1c1e !important;
-  transform: translateY(-1px);
-}
-/* Primary Plain 按钮：默认透明底蓝字蓝边，hover 才翻转 */
-.el-button--primary.is-plain {
-  background: var(--accent-soft) !important;
-  border-color: rgba(10, 132, 255, 0.5) !important;
-  color: var(--accent) !important;
-}
-.el-button--primary.is-plain:hover,
-.el-button--primary.is-plain:focus {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #1c1c1e !important;
-}
-/* Danger Plain：同样的规则，避免重置按钮出现类似问题 */
-.el-button--danger.is-plain {
-  background: var(--down-soft) !important;
-  border-color: rgba(255, 69, 58, 0.5) !important;
-  color: var(--down) !important;
-}
-.el-button--danger.is-plain:hover,
-.el-button--danger.is-plain:focus {
-  background: var(--down) !important;
-  border-color: var(--down) !important;
-  color: #fff !important;
-}
-/* Success Plain */
-.el-button--success.is-plain {
-  background: var(--up-soft) !important;
-  border-color: rgba(48, 209, 88, 0.5) !important;
-  color: var(--up) !important;
-}
-.el-button--success.is-plain:hover,
-.el-button--success.is-plain:focus {
-  background: var(--up) !important;
-  border-color: var(--up) !important;
-  color: #fff !important;
-}
-.el-button--small { border-radius: 8px !important; }
-.el-button--large { border-radius: 12px !important; }
-
-.el-input__wrapper,
-.el-select__wrapper,
-.el-input-number .el-input__wrapper {
-  background: var(--bg-elevated) !important;
-  border-radius: 10px !important;
-  box-shadow: var(--ring-inner) !important;
-  transition: box-shadow 0.2s ease;
-}
-.el-input__wrapper.is-focus,
-.el-select__wrapper.is-focused {
-  box-shadow: 0 0 0 2px var(--accent-soft), var(--ring-inner) !important;
-}
-
-.el-radio-button__inner {
-  background: var(--bg-elevated) !important;
-  border-color: var(--border) !important;
-  color: var(--text-secondary) !important;
-  transition: all 0.15s ease;
-}
-.el-radio-button:first-child .el-radio-button__inner { border-radius: 10px 0 0 10px !important; }
-.el-radio-button:last-child .el-radio-button__inner { border-radius: 0 10px 10px 0 !important; }
-.el-radio-button__original-radio:checked + .el-radio-button__inner {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  box-shadow: none !important;
-  color: #fff !important;
-}
-
-.el-tag {
-  border-radius: 6px !important;
-  font-weight: 500 !important;
-  border: none !important;
-}
-.el-tag--success { background: var(--up-soft) !important; color: var(--up) !important; }
-.el-tag--info { background: rgba(142, 142, 147, 0.18) !important; color: var(--text-sub) !important; }
-.el-tag--warning { background: var(--warn-soft) !important; color: var(--warn) !important; }
-.el-tag--danger { background: var(--down-soft) !important; color: var(--down) !important; }
-
-/* v2.1.4：弹层玻璃化——strong 配方 + rim + 顶部高光带，圆角按规范升到 24px。
-   strong 填充已加深到 0.82，主/次文字在合成背景上对比 ≥4.5:1（三级文字沿用 v2.1.3 口径）。 */
-.el-dialog {
-  border-radius: 24px !important;
-  background: var(--glass-band), var(--glass-fill-strong) !important;
-  backdrop-filter: var(--glass-blur-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  border: 1px solid var(--glass-rim) !important;
-  box-shadow: var(--glass-shadow-float) !important;
-}
-
-.el-message-box {
-  border-radius: 24px !important;
-  background: var(--glass-band), var(--glass-fill-strong) !important;
-  backdrop-filter: var(--glass-blur-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  border: 1px solid var(--glass-rim) !important;
-  box-shadow: var(--glass-shadow-float) !important;
-}
-.el-message-box__title,
-.el-message-box__message {
-  color: var(--text-main) !important;
-}
-
-/* 下拉/浮层 popper（select 等） */
-.el-popper {
-  background: var(--glass-band), var(--glass-fill-strong) !important;
-  backdrop-filter: var(--glass-blur-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  border: 1px solid var(--glass-rim) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--glass-shadow-float) !important;
-}
-.el-popper .el-popper__arrow::before {
-  background: var(--glass-fill-strong) !important;
-  border-color: var(--glass-rim) !important;
-}
-
-/* toast */
-.el-message {
-  background: var(--glass-band), var(--glass-fill-strong) !important;
-  backdrop-filter: var(--glass-blur-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  border: 1px solid var(--glass-rim) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--glass-shadow) !important;
-}
-.el-message__content {
-  color: var(--text-main) !important;
-}
-
-/* 弹窗底部按钮区安全区兜底（v2.1.1 复查）：本 App 实际弹窗是居中式
-   ElMessageBox（确认/输入框），正常不贴屏幕底；小屏横置等极端情况下
-   弹窗接近底部时，按钮区仍让出 Home 条高度，不被遮挡。 */
-.el-dialog__footer,
-.el-message-box__btns {
-  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-}
-
-/* ---------- 页面切换过渡（v2.1.1）：轻淡入 + 小位移，不拖慢切换 ---------- */
-/* v2.1.8 page spring */
-.page-enter-active,
-.page-leave-active {
-  transition-timing-function: var(--ease-spring);
-  transition: opacity 0.22s var(--ease-spring), transform 0.22s var(--ease-spring);
-}
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-/* ---------- 核心容器 ---------- */
-.panel {
-  /* v2.1.3 苹果规范：玻璃只许在功能层（顶栏/底栏），内容层卡片改实色面（承钱在哪 v0.13.2 结论） */
-  background: var(--bg-panel-solid);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  box-shadow: var(--shadow-card), var(--ring-inner);
-}
-
-.grid-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  @media (max-width: 600px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+@media (prefers-color-scheme: dark) {
+  :root, html.dark {
+    --tint: #80bdff; --accent-soft: #163350;
+    --up: #5ce392; --up-soft: #133820; --down: #ff8984; --warn: #ffc36b;
   }
 }
-
-.stat-card {
-  /* v2.1.3：同 .panel，内容层去玻璃改实色 */
-  background: var(--bg-panel-solid);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 22px;
-  position: relative;
-  overflow: hidden;
-  min-width: 0;
-  box-shadow: var(--shadow-card), var(--ring-inner);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-hover), var(--ring-inner);
-  }
-
-  .label {
-    color: var(--text-sub);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    text-transform: none;
-  }
-  .value {
-    margin-top: 10px;
-    font-size: 28px;
-    font-weight: 600;
-    font-family: var(--font-sans);
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-variant-numeric: tabular-nums;
-
-    &.up { color: var(--up); }
-    &.down { color: var(--down); }
-  }
-  .delta {
-    margin-top: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-
-    &.up { color: var(--up); }
-    &.down { color: var(--down); }
-    &.muted { color: var(--text-sub); }
-  }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overscroll-behavior: none; }
+body { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+button, input, select { font: inherit; }
+button, a, summary, label, .el-radio-button__inner {
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
-
+a:active, .el-radio-button:active { opacity: .68; }
+a { color: var(--accent); }
+.topbar, .brand, .status { display: flex; align-items: center; gap: 8px; }
+.topbar {
+  width: 100%; max-width: 1200px; margin-inline: auto; min-height: 48px; padding: 0 16px;
+  flex: none; justify-content: space-between;
+}
+.brand { font-weight: 650; }
+.status { color: var(--secondary); font-size: 13px; min-height: 44px; }
+.dot { width: 8px; height: 8px; background: var(--warn); border-radius: 50%; }
+.dot.ok { background: var(--up); }
+.page { max-width: 1200px; margin: 0 auto; padding: 8px 16px 32px; }
+h1 { font-size: 34px; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; margin: 0 0 16px; }
+.dashboard-header h1, .strategy h1, h3 { margin: 0; }
+.section-title { font-size: 19px; font-weight: 650; margin: 0 0 16px; }
+.panel { background: var(--surface); border-radius: var(--radius); padding: 16px; min-width: 0; }
 .up { color: var(--up); }
 .down { color: var(--down); }
-.muted { color: var(--text-sub); }
+.muted, .empty { color: var(--secondary); }
+.empty { text-align: center; padding: 16px 0; margin: 0; }
+.grid-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.stat-card { background: var(--surface); padding: 16px; border-radius: var(--radius); }
+.stat-card .value { font-size: clamp(21px, 3vw, 32px); font-weight: 650; margin-block: 4px; }
+.label, .delta { color: var(--secondary); font-size: 15px; }
+.delta.up { color: var(--up); }
+.delta.down { color: var(--down); }
+.delta { font-size: 13px; }
+.record { padding-block: 16px; }
+.record + .record { border-top: .5px solid var(--line); }
+.record:last-child { padding-bottom: 0; }
+.record-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.record h3, .record strong { font-size: 17px; }
+.record .muted, .record dt { color: var(--secondary); font-size: 13px; margin: 4px 0; }
+.record dl { display: grid; margin: 8px 0 0; gap: 8px 16px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.record dd { margin: 0; font-size: 15px; font-weight: 550; }
+.order-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+.status-filter { width: 180px; }
+.chart-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chart-controls button { background: var(--page); font-size: 15px; border: 0; border-radius: 12px; color: var(--accent); }
+.chart-controls button:disabled { color: var(--secondary); background: transparent; }
 
-/* ---------- 顶栏 ---------- */
-.topbar {
-  /* 顶部安全区：主屏幕模式下状态栏是透的，顶栏要先让出刘海/时钟的高度，再加 12px 呼吸留白，不然紧贴状态栏。
-     注意：padding-top 必须写在 padding 简写之后——简写会把先写的 padding-top 覆盖清零（这正是之前顶栏贴脸的根因）。 */
-  height: calc(64px + env(safe-area-inset-top, 0px));
-  /* v2.1.5：顶栏 Liquid Glass 加深 + iOS 合成层 */
-  background: var(--glass-band), var(--glass-fill);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--glass-rim);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 0 0 0.5px var(--glass-rim-outer);
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
-  gap: 24px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  isolation: isolate;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-
-  .brand {
-    font-weight: 600;
-    color: var(--text-main);
-    font-size: 15px;
-    letter-spacing: -0.01em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .brand .app-header-title {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-  }
-  .spacer { flex: 1; }
-  .status {
-    font-size: 12px;
-    color: var(--text-sub);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--down);
-      box-shadow: 0 0 0 2px rgba(255, 69, 58, 0.2);
-
-      &.ok {
-        background: var(--up);
-        box-shadow: 0 0 0 2px rgba(48, 209, 88, 0.25);
-      }
-    }
-  }
+@media (max-width: 740px) {
+  .dashboard-header .dashboard-actions { gap: 0; }
+  .dashboard-actions .el-button { padding-inline: 8px; }
+  .dashboard-actions .el-button + .el-button { margin-inline-start: 8px; }
+  .grid-cards { display: block; padding: 0 16px; border-radius: var(--radius); background: var(--surface); }
+  .stat-card { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 8px; padding: 16px 0; border-radius: 0; }
+  .stat-card + .stat-card { border-top: .5px solid var(--line); }
+  .stat-card .value { margin: 0; font-size: 17px; text-align: right; }
+  .stat-card .label { color: var(--text); font-size: 17px; }
+  .stat-card .delta { grid-column: 1/-1; margin-top: 4px; }
+  .stat-card:first-child { display: block; }
+  .stat-card:first-child .label { font-size: 15px; color: var(--secondary); }
+  .stat-card:first-child .value { font-size: 32px; letter-spacing: -.02em; text-align: left; }
+  .record dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .order-filters .el-radio-group { flex-basis: 100%; }
+  .order-filters .status-filter { flex: 1; }
+}
+@media (max-width: 370px) {
+  .dashboard-header .dashboard-actions { width: 100%; }
+  .dashboard-actions button { flex: 1; }
+  .stat-card .label, .stat-card .value { font-size: 15px; }
 }
 
-/* ---------- 底部导航（v2.1.4：悬浮玻璃胶囊 + 玻璃透镜选中态） ----------
-   胶囊左右留边、悬浮于安全区之上；透镜用 :has() 按当前路由纯 CSS 滑动，
-   不改路由/状态逻辑。:has() 不可用时透镜静止在首项，链接选中色仍照常工作。 */
-.tabbar {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-  z-index: 100;
-  padding: 0;
-  border-radius: 999px;
-  background: var(--glass-band), var(--glass-fill);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-rim);
-  box-shadow: var(--glass-shadow-float);
-  isolation: isolate;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-  touch-action: none;
+/* 只调整 Element Plus 控件的外观和触控尺寸。 */
+.el-button {
+  height: auto; min-height: 44px; padding: 8px 16px; border-radius: 12px; font-size: 17px;
+  font-weight: 550; border: none; color: var(--tint); background: var(--accent-soft);
+}
+.el-button--small { font-size: 15px; }
+.percent-row .pct-btn { min-width: 44px; padding-inline: 4px; }
+.el-button--danger.is-plain, .el-button--danger.is-link { color: var(--down); background: var(--surface); }
+.el-button--primary:not(.is-plain), .el-button--success, .el-button--danger:not(.is-plain,.is-link) {
+  color: var(--on-tint); background: var(--tint);
+}
+.el-button.el-button--success { background: var(--up); }
+.el-button.el-button--danger:not(.is-plain,.is-link) { background: var(--down); }
+.el-radio-group {
+  padding: 4px; background: var(--track); border-radius: 12px; gap: 0; font-size: 15px;
+  display: flex; flex-wrap: wrap; align-items: center;
+}
+.el-radio-button {
+  flex: 1 1 auto; --el-radio-button-checked-bg-color: var(--selection);
+  --el-radio-button-checked-text-color: var(--text); --el-radio-button-checked-border-color: transparent;
+}
+.el-radio-group .el-radio-button .el-radio-button__inner {
+  width: 100%; background: transparent; border: none; outline: none; border-radius: 9px; box-shadow: none;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+  color: var(--secondary); min-width: 44px; min-height: 44px; padding: 4px;
+}
+.el-radio-group .el-radio-button.is-active .el-radio-button__original-radio:not(:disabled) + .el-radio-button__inner {
+  background: var(--selection); box-shadow: none; color: var(--text); font-weight: 650;
+}
+.order-filters .el-radio-button .el-radio-button__inner { padding-inline: 16px; }
+.market-toolbar .el-radio-group { min-width: min(100%, 328px); }
+@media (max-width: 700px) { .market-toolbar .el-radio-group { width: 100%; } }
+.el-input__wrapper, .el-select__wrapper { min-height: 48px; border-radius: 12px; font-size: 17px; }
+.el-select-dropdown__item { height: auto; min-height: 44px; line-height: 44px; font-size: 17px; }
+.el-select__suffix .el-icon { height: 44px; width: 44px; }
+.order-form .el-select__placeholder { position: static; transform: none; }
+.order-form .el-select__placeholder span { white-space: normal; line-height: 1.4; }
+.el-input-number { overflow: hidden; border-radius: 12px; height: auto; line-height: 48px; }
+.el-input-number .el-input__wrapper { padding-inline: 48px; }
+.el-input-number .el-input-number__decrease, .el-input-number .el-input-number__increase {
+  width: 44px; height: auto; display: grid; place-items: center;
+}
+.el-form-item .el-form-item__label { font-size: 17px; line-height: 1.4; height: auto; }
+.el-form-item__content, .el-input-number { min-width: 0; }
+.el-input__inner, .el-select__placeholder { color: var(--text); font-size: 17px; }
+.el-message { background: var(--surface); max-width: calc(100vw - 32px); }
+.el-message .el-message__content { color: var(--text); font-size: 15px; line-height: 1.4; }
+.el-message-box { background: var(--surface); border: 0; border-radius: 24px; padding: 16px; }
+.el-message-box .el-message-box__headerbtn { min-width: 44px; min-height: 44px; top: 4px; right: 4px; }
+.el-message-box .el-message-box__message { font-size: 17px; }
+.el-message-box .el-message-box__input input { font-size: 17px; }
+.el-message-box .el-message-box__btns { gap: 8px; padding-top: 16px; }
+.el-message-box__btns button { flex: 1; margin: 0; }
 
-
-  .tabbar-inner {
-    position: relative;
-    display: flex;
-    gap: 4px;
-    width: 100%;
-    padding: 6px;
-    border-radius: 999px;
-  }
-
-  .nav-pill-3d {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 6px;
-    border-radius: 999px;
-    background: var(--nav-pill-bg);
-    box-shadow: var(--nav-pill-shadow);
-    backdrop-filter: blur(6px) saturate(1.5) brightness(1.03);
-    -webkit-backdrop-filter: blur(6px) saturate(1.5) brightness(1.03);
-    will-change: transform;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .nav-pill-gloss,
-  .nav-pill-caustic {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-  }
-  .nav-pill-gloss { background: var(--nav-pill-gloss); }
-  .nav-pill-caustic { background: var(--nav-pill-caustic); }
-
-  a {
-    position: relative;
-    z-index: 1;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 52px;
-    padding: 8px 4px 7px;
-    border-radius: 999px;
-    color: var(--text-sub);
-    text-decoration: none;
-    /* 底栏标签 ≥11pt */
-    font-size: 11.5px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-    transition: color 0.2s ease, transform 0.3s var(--ease-spring-soft);
-
-    svg {
-      width: 22px;
-      height: 22px;
-    }
-    &.router-link-active {
-      color: var(--accent);
-      font-weight: 600;
-    }
-    &:active {
-      color: var(--text-main);
-      transform: scale(0.94);
-    }
+.native-shell:has(.el-overlay) .native-content, body.el-popup-parent--hidden .native-content { overflow: hidden; }
+@media (max-width: 700px) {
+  .is-message-box .el-overlay-message-box::after { display: none; }
+  .el-overlay.is-message-box .el-overlay-message-box { padding: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .el-overlay-message-box .el-message-box {
+    width: 100%; max-width: 100%; max-height: 92dvh; overflow: auto;
+    border-radius: 24px 24px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: sheet-in .24s ease-out;
   }
 }
-
-.page {
-  /* v2.1.4：底部留白 = 胶囊高（约 62px）+ 悬浮间距 12px + 缓冲 ≥24px，再叠安全区 */
-  padding: 28px 24px calc(112px + env(safe-area-inset-bottom, 0px));
-  max-width: 1440px;
-  margin: 0 auto;
-}
-
-@media (max-width: 640px) {
-  .page {
-    padding: 18px 14px calc(112px + env(safe-area-inset-bottom, 0px));
-  }
-  .topbar {
-    padding-left: 16px;
-    padding-right: 16px;
-    gap: 12px;
-
-    .brand {
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-size: 14px;
-    }
-    .status {
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-size: 11px;
-    }
-  }
-  /* iOS Safari 输入框字号 <16px 会自动放大页面且不还原，统一 16px（人生K线图同规矩） */
-  .el-input__inner,
-  .el-textarea__inner {
-    font-size: 16px !important;
-  }
-  /* 两列后卡片收紧：内边距与数字字号缩小一档 */
-  .stat-card {
-    padding: 14px 16px;
-
-    .value {
-      font-size: 20px;
-      margin-top: 6px;
-    }
-    .delta {
-      font-size: 12px;
-    }
-  }
-  .panel {
-    padding: 16px;
-  }
-}
-
-h2.section-title {
-  margin: 0 0 16px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-main);
-  text-transform: none;
-}
-
-/* ---------- Element Plus Table 深色覆盖 ---------- */
-.el-table {
-  background: transparent !important;
-  --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
-  --el-table-header-bg-color: transparent;
-  --el-table-border-color: var(--border);
-  --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.04);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-.el-table th.el-table__cell {
-  background: transparent !important;
-  color: var(--text-sub) !important;
-  font-weight: 500 !important;
-  font-size: 12px !important;
-  letter-spacing: 0 !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-.el-table td.el-table__cell {
-  border-bottom: 1px solid var(--border) !important;
-  color: var(--text-main) !important;
-  font-size: 13px !important;
-  font-variant-numeric: tabular-nums;
-}
-.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-  background: rgba(255, 255, 255, 0.02) !important;
-}
-.el-table__empty-block { background: transparent !important; }
-.el-table__empty-text { color: var(--text-sub) !important; }
-
-/* ---------- 滚动条（Apple 风格细滚动条） ---------- */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(142, 142, 147, 0.35);
-  border-radius: 10px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-
-  &:hover {
-    background: rgba(142, 142, 147, 0.55);
-    background-clip: padding-box;
-    border: 2px solid transparent;
-  }
-}
-::-webkit-scrollbar-track { background: transparent; }
-
-/* v2.1.5：弹层只加 isolation，不写死 transform（Element Plus 自己用 transform 做进出场） */
-.el-dialog,
-.el-message-box,
-.el-popper,
-.el-message {
-  isolation: isolate;
-}
-
-/* ---------- 无障碍回退（Liquid Glass 规范 §6 必备） ---------- */
-/* 降低透明度：玻璃面回退不透明语义背景，去 backdrop-filter */
-@media (prefers-reduced-transparency: reduce) {
-  .topbar,
-  .tabbar,
-  .tabbar .nav-pill-3d,
-  .el-dialog,
-  .el-message-box,
-  .el-popper,
-  .el-message {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-  .topbar {
-    background: var(--bg-panel-solid);
-  }
-  .tabbar {
-    background: var(--bg-panel-solid);
-  }
-  .tabbar .nav-pill-3d {
-    background: var(--bg-elevated);
-  }
-  .el-dialog,
-  .el-message-box,
-  .el-popper,
-  .el-message {
-    background: var(--bg-panel-solid) !important;
-  }
-}
-/* 高对比：同上 + rim 换实色分隔线 */
-@media (prefers-contrast: more) {
-  .topbar,
-  .tabbar,
-  .el-dialog,
-  .el-message-box,
-  .el-popper,
-  .el-message {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border-color: var(--border-strong) !important;
-  }
-  .topbar {
-    background: var(--bg-panel-solid);
-  }
-  .tabbar {
-    background: var(--bg-panel-solid);
-  }
-  .tabbar .nav-pill-3d {
-    background: var(--bg-elevated);
-    border-color: var(--border-strong);
-  }
-  .el-dialog,
-  .el-message-box,
-  .el-popper,
-  .el-message {
-    background: var(--bg-panel-solid) !important;
-  }
-}
-/* 减少动态：透镜/弹层瞬时切换，去 scale 形变 */
-@media (prefers-reduced-motion: reduce) {
-  .tabbar .nav-pill-3d,
-  .tabbar a,
-  .el-button,
-  /* v2.1.8 page spring */
-.page-enter-active,
-  .page-leave-active,
-  .stat-card {
-    transition: none !important;
-  }
-  .tabbar a:active,
-  .el-button:active,
-  .stat-card:hover {
-    transform: none !important;
-  }
-}
-
-/* ========== v2.1.8 Deep Apple pass ========== */
-.large-title {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 0.37px;
-  line-height: 1.12;
-  color: var(--text-main);
-}
-.inline-title {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.41px;
-}
-.list-row {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 12px 16px;
-  border-radius: 0;
-  transition: background 0.15s ease, transform 0.18s var(--ease-spring-soft);
-}
-.list-row:active {
-  background: rgba(255, 255, 255, 0.06);
-  transform: scale(0.995);
-}
-.sheet-grabber {
-  width: 36px;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(235, 235, 245, 0.28);
-  margin: 8px auto 12px;
-}
-.app-header-title {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  line-height: 1.15;
-  transition: font-size 0.3s var(--ease-spring);
-}
-.app-header-title.is-compact {
-  font-size: 17px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .list-row:active { transform: none; }
-  .app-header-title { transition: none; }
-}
-
+@keyframes sheet-in { from { transform: translateY(32px); opacity: .6; } }
